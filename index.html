@@ -839,6 +839,7 @@ body:not(.gated) .gate { display: none; }
   }
   function gateError(msg) { gate('Something is stopping the bank from loading', [h('p', {}, msg), h('button', { type: 'button', class: 'btn', onclick: function () { location.reload(); } }, 'Try again')]); }
   function emailOk(v) { return new RegExp('^[^\\s@]+@' + DOMAIN.replace(/\./g, '\\.') + '$', 'i').test(v); }
+  function anyEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
   function gateSignIn(note) {
     var inp = h('input', { type: 'email', id: 'gate-email', autocomplete: 'email', placeholder: 'firstname.lastname@' + DOMAIN });
     try { inp.value = localStorage.getItem(SIGNIN_KEY) || ''; } catch (e) {}
@@ -847,7 +848,7 @@ body:not(.gated) .gate { display: none; }
     var form = h('form', { class: 'form', novalidate: true, onsubmit: async function (e) {
       e.preventDefault();
       var v = str(inp.value).toLowerCase();
-      if (!emailOk(v)) { err.textContent = 'Use your department email, ending in @' + DOMAIN + '.'; inp.focus(); return; }
+      if (!anyEmail(v)) { err.textContent = 'That email address does not look right.'; inp.focus(); return; }
       btn.disabled = true; err.textContent = '';
       try {
         await auth.sendSignInLinkToEmail(v, { url: location.origin + location.pathname, handleCodeInApp: true });
@@ -858,8 +859,8 @@ body:not(.gated) .gate { display: none; }
           h('button', { type: 'button', class: 'btn', onclick: function () { gateSignIn(); } }, 'Use a different email')]);
       } catch (ex) { btn.disabled = false; err.textContent = errText(ex); }
     } },
-      field('Department email', 'gate-email', inp), err, btn);
-    gate('Sign in with your department email. We will email you a link, so there is no password to remember.', form);
+      field('Email', 'gate-email', inp), err, btn);
+    gate('Sign in with your department email, or the email the admin added for you. We will email you a link, so there is no password to remember.', form);
   }
   function gateConfirm() {
     var inp = h('input', { type: 'email', id: 'gate-email', autocomplete: 'email', placeholder: 'firstname.lastname@' + DOMAIN });
@@ -867,9 +868,9 @@ body:not(.gated) .gate { display: none; }
     var form = h('form', { class: 'form', novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       var v = str(inp.value).toLowerCase();
-      if (!emailOk(v)) { err.textContent = 'Use your department email, ending in @' + DOMAIN + '.'; return; }
+      if (!anyEmail(v)) { err.textContent = 'That email address does not look right.'; return; }
       finishLink(v);
-    } }, field('Department email', 'gate-email', inp), err, h('button', { type: 'submit', class: 'btn primary' }, 'Finish signing in'));
+    } }, field('Email', 'gate-email', inp), err, h('button', { type: 'submit', class: 'btn primary' }, 'Finish signing in'));
     gate('You opened the link on a different device or browser. Type your email to finish signing in.', form);
   }
   function finishLink(email) {
@@ -896,7 +897,8 @@ body:not(.gated) .gate { display: none; }
     function draw(sent) {
       box.replaceChildren(
         h('p', {}, 'You are signed in as ' + me.email + ', but you have not been given access to this bank yet.'),
-        sent ? h('p', { class: 'gate-ok' }, 'Your request has been sent. You will get in as soon as it is approved: just reload this page.')
+        !emailOk(me.email) ? h('p', {}, 'Only department staff can request access. If you should have access, ask the person who runs the bank to add ' + me.email + '.')
+          : sent ? h('p', { class: 'gate-ok' }, 'Your request has been sent. You will get in as soon as it is approved: just reload this page.')
           : h('button', { type: 'button', class: 'btn primary', onclick: function (e) {
             e.currentTarget.disabled = true;
             fdb.collection('requests').doc(me.email).set({ email: me.email, at: TS() }).then(function () { draw(true); }, function (ex) { toast(errText(ex)); draw(false); });
@@ -905,12 +907,12 @@ body:not(.gated) .gate { display: none; }
     }
     draw(false);
     gate('No access yet', box);
-    fdb.collection('requests').doc(me.email).get().then(function (s) { if (s.exists) draw(true); }, function () {});
+    if (emailOk(me.email)) fdb.collection('requests').doc(me.email).get().then(function (s) { if (s.exists) draw(true); }, function () {});
   }
   function onUser(u) {
     var email = str(u.email).toLowerCase();
-    if (!u.emailVerified || !emailOk(email)) {
-      gate('Wrong account', [h('p', {}, 'This bank only accepts department emails ending in @' + DOMAIN + '.'), h('button', { type: 'button', class: 'btn primary', onclick: signOut }, 'Sign out')]);
+    if (!u.emailVerified || !anyEmail(email)) {
+      gate('Email not confirmed', [h('p', {}, 'This account’s email address has not been confirmed. Sign out and sign in again with the emailed link.'), h('button', { type: 'button', class: 'btn primary', onclick: signOut }, 'Sign out')]);
       return;
     }
     if (me && me.email === email) return;
@@ -1738,7 +1740,7 @@ body:not(.gated) .gate { display: none; }
         var have = new Set(ms.docs.map(function (d) { return d.id; }));
         for (var m = 0; m < j.members.length; m++) {
           var em = str(j.members[m] && j.members[m].email).toLowerCase(), rl = str(j.members[m] && j.members[m].role);
-          if (!emailOk(em) || ROLES.indexOf(rl) < 0 || have.has(em) || em === OWNER) continue;
+          if (!anyEmail(em) || ROLES.indexOf(rl) < 0 || have.has(em) || em === OWNER) continue;
           await withTimeout(fdb.collection('members').doc(em).set({ role: rl, by: me.email, at: Date.now() }));
           memAdded++;
         }
@@ -1846,7 +1848,7 @@ body:not(.gated) .gate { display: none; }
           members.map(function (m) {
             var isArmed = armed === m.email;
             return h('li', {},
-              h('div', { class: 's-main' }, h('p', { class: 's-title' }, m.email + (m.email === me.email ? ' (you)' : ''))),
+              h('div', { class: 's-main' }, h('p', { class: 's-title' }, m.email + (m.email === me.email ? ' (you)' : '')), emailOk(m.email) ? null : h('p', { class: 's-meta' }, 'Guest from outside the department')),
               roleSelect(ROLES.indexOf(m.role) >= 0 ? m.role : 'viewer', function (v) {
                 act(function () { return withTimeout(fdb.collection('members').doc(m.email).set({ role: v, by: me.email, at: Date.now() })); }, m.email + ' is now ' + ROLE_LABEL[v].toLowerCase());
               }, 'Role for ' + m.email),
@@ -1858,7 +1860,7 @@ body:not(.gated) .gate { display: none; }
           })),
         h('p', { class: 'hint', style: 'margin:0' }, 'Viewers can browse and build quizzes. Editors can also add, change and delete questions and save quizzes. Admins can also manage members and backups.'));
 
-      var ta = h('textarea', { id: 'adm-emails', rows: 4, placeholder: 'Paste department emails, one per line or separated by commas' });
+      var ta = h('textarea', { id: 'adm-emails', rows: 4, placeholder: 'Paste emails, one per line or separated by commas' });
       var addRole = roleSelect('editor', null, 'Role for the new members');
       var addErr = h('p', { class: 'hint' });
       var addBlock = h('fieldset', { class: 'qz-set' }, h('legend', {}, 'Add members'),
@@ -1866,11 +1868,12 @@ body:not(.gated) .gate { display: none; }
         h('div', { class: 'qz-bar-row' }, h('span', { class: 'muted' }, 'Add as'), addRole,
           h('button', { type: 'button', class: 'btn small primary', onclick: function () {
             var list = parseEmails(ta.value);
-            var bad = list.filter(function (e) { return !emailOk(e); });
+            var bad = list.filter(function (e) { return !anyEmail(e); });
             var have = new Set(members.map(function (m) { return m.email; }).concat([OWNER]));
-            var good = list.filter(function (e) { return emailOk(e) && !have.has(e); });
+            var good = list.filter(function (e) { return anyEmail(e) && !have.has(e); });
+            var guests = good.filter(function (e) { return !emailOk(e); });
             addErr.classList.toggle('warn', !!bad.length);
-            addErr.textContent = bad.length ? 'Skipped ' + plural(bad.length, 'address') .replace('addresss', 'addresses') + ' not ending in @' + DOMAIN + ': ' + bad.join(', ') : '';
+            addErr.textContent = (bad.length ? 'Skipped ' + bad.length + ' that did not look like email addresses: ' + bad.join(', ') + '. ' : '') + (guests.length ? 'Added as guests from outside the department: ' + guests.join(', ') + '.' : '');
             if (!good.length) { if (!bad.length) addErr.textContent = list.length ? 'Everyone in that list is already a member.' : 'Paste at least one email first.'; return; }
             act(async function () {
               for (var i = 0; i < good.length; i += 400) {
