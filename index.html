@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HSC Question Bank</title>
+<meta name="claude:search" content="A question bank for HSC teachers. Faculty members sign in with their department email. Save exam questions with their marking criteria, tag them by subject, module, inquiry question, outcome and command term, then filter, check coverage and build random or hand-picked quizzes as Word files. A clean two-column workspace with a filter rail and question cards, like a past-paper database.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+/* Layout: two-column workspace. A filter rail on the left, question cards on the right, and the editor opens as a full-height sheet over both. */
+:root {
+  color-scheme: light;
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-2: #EDF0F5;
+  --fg: #161B26;
+  --muted: #566074;
+  --line: #D3D9E3;
+  --accent: #2540C8;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E3E8FB;
+  --mark: #C5221F;
+  --mark-soft: #FCE8E7;
+  --ok: #1B7A46;
+  --ok-soft: #E2F3E9;
+  --img-bg: #FFFFFF;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-q: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F131B; --surface: #171C27; --surface-2: #1F2531; --fg: #E8ECF3; --muted: #9AA5B8;
+    --line: #2D3545; --accent: #8CA2FF; --accent-fg: #0F131B; --accent-soft: #222B4A;
+    --mark: #FF8F89; --mark-soft: #3A1F21; --ok: #6BD39A; --ok-soft: #17321F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F131B; --surface: #171C27; --surface-2: #1F2531; --fg: #E8ECF3; --muted: #9AA5B8;
+  --line: #2D3545; --accent: #8CA2FF; --accent-fg: #0F131B; --accent-soft: #222B4A;
+  --mark: #FF8F89; --mark-soft: #3A1F21; --ok: #6BD39A; --ok-soft: #17321F; color-scheme: dark;
+}
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 var(--font-ui);
+  padding-top: max(20px, env(safe-area-inset-top, 0px));
+  padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body.lock { overflow: hidden; }
+.app { max-width: 1180px; margin: 0 auto; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted); }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+.top h1 { margin: 0; font-size: 1.65rem; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* controls */
+.btn {
+  font: inherit; font-size: .9rem; font-weight: 500; line-height: 1.2;
+  padding: .55rem .95rem; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.btn.small { padding: .38rem .7rem; font-size: .84rem; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--fg); }
+.btn.danger { color: var(--mark); }
+.btn.danger.armed { background: var(--mark); color: var(--surface); border-color: var(--mark); }
+.btn[disabled] { opacity: .55; cursor: default; }
+input, select, textarea {
+  font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 5px; padding: .5rem .65rem; width: 100%; min-width: 0;
+}
+textarea { resize: vertical; line-height: 1.45; }
+input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--accent); }
+select { padding-right: .4rem; }
+label.lab, span.lab { display: block; font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+/* banner and meter */
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; margin-bottom: 16px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 6px; font-size: .9rem; }
+.banner p { margin: 0; flex: 1 1 320px; min-width: 0; }
+.meter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; font-size: .82rem; color: var(--muted); }
+.meter-label { font-weight: 600; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+.meter-bar { width: 140px; max-width: 100%; height: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.meter-bar > span { display: block; height: 100%; background: var(--accent); }
+.meter.warn .meter-bar > span { background: var(--mark); }
+.meter.warn .meter-text { color: var(--mark); }
+.meter .btn { padding: .2rem .55rem; font-size: .8rem; }
+
+/* layout */
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+.filters { position: sticky; top: 12px; display: grid; gap: 14px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.filters h2 { margin: 0; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.filters-toggle { display: none; }
+.main { min-width: 0; }
+.quick { display: flex; gap: 8px; align-items: stretch; }
+.quick input { font-size: 1.02rem; padding: .7rem .9rem; border-width: 1.5px; border-color: var(--fg); }
+.parsed { min-height: 1.6rem; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .84rem; color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin: 10px 0 12px; }
+.count { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tool-right { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.inline { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); }
+.inline select { width: auto; padding: .3rem .4rem; }
+
+/* cards */
+.list { display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px 12px; }
+.card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.card-head { display: flex; gap: 10px; align-items: flex-start; }
+.pick { padding-top: 3px; }
+.pick input { width: 17px; height: 17px; margin: 0; }
+.tags { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: .78rem; padding: 2px 8px; border-radius: 3px; background: var(--surface-2); color: var(--muted); }
+.tag.mod { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.marks { flex: none; font-family: var(--font-mono); font-size: .82rem; color: var(--mark); border: 1.5px solid var(--mark); border-radius: 999px; padding: 1px 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.marks b { font-weight: 500; font-size: .95rem; }
+.q-text { font-family: var(--font-q); font-size: 1.08rem; line-height: 1.55; margin: 10px 0; max-width: 72ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.opts { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 4px; font-family: var(--font-q); font-size: 1.02rem; max-width: 72ch; }
+.opts li { display: flex; gap: 8px; padding: 3px 8px; border-radius: 4px; overflow-wrap: anywhere; }
+.opts li.right { background: var(--ok-soft); }
+.opt-l { font-family: var(--font-mono); font-weight: 500; flex: none; }
+.opt-ok { color: var(--ok); font-family: var(--font-ui); font-size: .82rem; font-weight: 600; margin-left: auto; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 10px; }
+.cmd { font-size: .8rem; color: var(--muted); margin-right: 4px; }
+.chip { font-family: var(--font-mono); font-size: .76rem; padding: 2px 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 3px; display: inline-flex; align-items: center; gap: 4px; }
+button.chip { cursor: pointer; }
+button.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip .x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font: inherit; padding: 0 0 0 2px; }
+.chip .x:hover { color: var(--mark); }
+.card-actions { display: flex; flex-wrap: wrap; gap: 4px 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+.card-actions .gap { flex: 1 1 auto; }
+.crit-box { margin: 4px 0 12px; padding: 12px; background: var(--surface-2); border-radius: 6px; }
+.answer { margin: 0 0 10px; font-weight: 600; color: var(--ok); }
+.table-wrap { overflow-x: auto; }
+.crit { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.crit th { text-align: left; font-size: .72rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding: 4px 8px; }
+.crit td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; }
+.crit tr:last-child td { border-bottom: 0; }
+.crit th.mk { width: 4.6rem; text-align: center; }
+.crit td.m { width: 4.6rem; text-align: center; font-family: var(--font-mono); color: var(--mark); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.crit td.t { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sample { margin-top: 12px; }
+.sample h4 { margin: 0 0 4px; font-size: .72rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.sample p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; }
+.source { margin: 10px 0 0; font-size: .82rem; color: var(--muted); }
+.empty { padding: 36px 20px; text-align: center; border: 1.5px dashed var(--line); border-radius: 6px; background: var(--surface); }
+.empty-title { margin: 0 0 6px; font-size: 1.1rem; font-weight: 600; }
+.empty p { margin: 0 auto 14px; max-width: 46ch; color: var(--muted); }
+
+/* selection bar and toast */
+.selbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,.08); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.selbar-in { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.selbar-in strong { margin-right: auto; font-variant-numeric: tabular-nums; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 70; max-width: calc(100% - 32px); background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 6px; font-size: .9rem; }
+
+/* sheets */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(8, 12, 20, .6); overflow-y: auto; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; width: min(780px, 100%); margin: 0 auto; padding: 20px; }
+.sheet.wide { width: min(920px, 100%); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.sheet-head h2 { margin: 0; font-size: 1.25rem; }
+.discard { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px; margin-bottom: 14px; border: 1px solid var(--mark); background: var(--mark-soft); border-radius: 6px; font-size: .92rem; }
+.discard p { margin: 0; flex: 1 1 220px; font-weight: 500; }
+.form { display: grid; gap: 16px; }
+.field { min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.hint { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }
+.hint.warn { color: var(--mark); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; min-height: 0; }
+.marks-pick { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: .92rem; }
+.marks-pick input { width: 5rem; text-align: center; font-family: var(--font-mono); }
+.crit-edit { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 420px; }
+.crit-edit th { text-align: left; font-size: .72rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border: 1px solid var(--line); background: var(--surface-2); }
+.crit-edit th.mk, .crit-edit td.mk { width: 6.2rem; text-align: center; }
+.crit-edit th.del, .crit-edit td.del { width: 2.6rem; text-align: center; }
+.crit-edit td { border: 1px solid var(--line); padding: 4px; vertical-align: top; }
+.crit-edit td.mk input { border: 0; background: transparent; text-align: center; font-family: var(--font-mono); font-size: 1.02rem; color: var(--mark); padding: .45rem .2rem; }
+.crit-edit td.mk input.bad { background: var(--mark-soft); }
+.crit-edit td.del button { border: 0; background: transparent; color: var(--muted); font-size: 1.15rem; cursor: pointer; padding: .4rem; border-radius: 4px; }
+.crit-edit td.del button:hover { color: var(--mark); background: var(--mark-soft); }
+.crit-edit textarea { border: 0; background: transparent; padding: .4rem .5rem; min-height: 3.6rem; }
+.crit-edit textarea:focus-visible, .crit-edit input:focus-visible { outline-offset: -2px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.opt-edit { display: grid; gap: 8px; }
+.opt-row { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.opt-row .opt-l { text-align: center; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 10px; max-width: 100%; }
+.seg button { font: inherit; font-size: .86rem; padding: .42rem .85rem; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.imgpick { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.imgpick img { max-width: 100%; max-height: 360px; border: 1px solid var(--line); border-radius: 4px; background: var(--img-bg); }
+.imgpick-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.q-img { display: block; max-width: 100%; height: auto; margin: 10px 0; border: 1px solid var(--line); border-radius: 4px; background: var(--img-bg); }
+.img-missing { margin: 10px 0; padding: 14px; border: 1px dashed var(--line); border-radius: 4px; color: var(--muted); font-size: .9rem; }
+.qz-set { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin: 0; display: grid; gap: 12px; min-width: 0; }
+.qz-set legend { padding: 0 6px; font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; }
+.notice { padding: 10px 14px; border: 1px solid var(--mark); background: var(--mark-soft); border-radius: 6px; font-size: .9rem; display: grid; gap: 8px; justify-items: start; margin-bottom: 12px; }
+.notice ul { margin: 0; padding-left: 18px; }
+.form-err { margin: 0; color: var(--mark); font-weight: 500; }
+.form-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 14px; }
+.copybox { width: 100%; min-height: 260px; font-family: var(--font-mono); font-size: .84rem; }
+
+/* quiz */
+.qz-bar { display: grid; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.qz-bar-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.qz-title-in { display: flex; gap: 8px; align-items: center; }
+.qz-title-in label { font-size: .84rem; color: var(--muted); font-weight: 600; }
+.qz { min-width: 0; }
+.qz-title { margin: 0 0 2px; font-family: var(--font-q); font-size: 1.5rem; font-weight: 600; }
+.qz-meta { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
+.qz-name { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin: 12px 0 8px; font-size: .9rem; color: var(--muted); }
+.qz-sec { margin: 24px 0 12px; padding-bottom: 4px; border-bottom: 2px solid var(--fg); font-size: .85rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.qz-break { margin-top: 40px; }
+.qz-q, .qz-mc { margin: 0 0 20px; }
+.qz-qhead { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+.qz-marks { font-family: var(--font-mono); color: var(--mark); white-space: nowrap; }
+.qz-source { margin: 0 0 8px; font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
+.qz-text { font-family: var(--font-q); font-size: 1.05rem; margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qz-opts { list-style: none; margin: 6px 0 0; padding: 0 0 0 4px; display: grid; gap: 3px; font-family: var(--font-q); }
+.qz-opts li { display: flex; gap: 10px; overflow-wrap: anywhere; }
+.qz-bubbles { margin: 6px 0 0; font-family: var(--font-mono); letter-spacing: .05em; word-spacing: .8em; color: var(--muted); }
+.qz-lines { margin-top: 10px; }
+.qz-line { border-bottom: 1px solid var(--line); height: 1.9rem; }
+.qz-key { border-collapse: collapse; margin: 0 0 24px; font-size: .92rem; }
+.qz-key th, .qz-key td { border: 1px solid var(--line); padding: 4px 14px; text-align: center; }
+.qz-key th { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+.qz-key td.a { font-family: var(--font-mono); font-weight: 600; }
+.qz-sample { margin-top: 8px; font-size: .92rem; }
+.qz-sample b { display: block; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.qz-sample p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* saved quizzes */
+.saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.saved li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.saved .s-main { flex: 1 1 260px; min-width: 0; }
+.saved .s-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.saved .s-meta { margin: 0; font-size: .84rem; color: var(--muted); }
+
+/* coverage */
+.cov { border-collapse: collapse; font-size: .9rem; min-width: 100%; }
+.cov th, .cov td { border: 1px solid var(--line); padding: 0; text-align: center; }
+.cov th { font-size: .74rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); padding: 6px 10px; white-space: nowrap; }
+.cov th.rowh { text-align: left; }
+.cov td .cell { display: grid; place-items: center; gap: 0; width: 100%; min-width: 4.6rem; min-height: 3.1rem; padding: 4px 8px; border: 0; font: inherit; color: var(--fg); background: transparent; cursor: pointer; }
+.cov td .cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cov td .cell b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.cov td .cell small { font-size: .74rem; color: var(--muted); }
+.cov td .none { display: grid; place-items: center; min-height: 3.1rem; color: var(--muted); }
+.cov td.tot .cell { font-weight: 600; }
+.outs { display: grid; gap: 4px; }
+.out-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 3rem; gap: 10px; align-items: center; padding: 3px 6px; border: 0; background: transparent; font: inherit; color: var(--fg); text-align: left; cursor: pointer; border-radius: 4px; }
+.out-row:hover { background: var(--surface-2); }
+.out-row .code { font-family: var(--font-mono); font-size: .84rem; }
+.out-row .bar { height: 10px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.out-row .bar span { display: block; height: 100%; background: var(--accent); }
+.out-row.thin .bar span { background: var(--mark); }
+.out-row .n { font-variant-numeric: tabular-nums; text-align: right; font-size: .88rem; }
+.cov-sub { margin: 0 0 8px; font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+
+/* sign-in gate */
+body.gated .app, body.gated .selbar { display: none !important; }
+.gate { min-height: 70vh; display: grid; place-items: center; }
+body:not(.gated) .gate { display: none; }
+.gate-card { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 28px 24px; display: grid; gap: 14px; }
+.gate-card h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.gate-card p { margin: 0; }
+.gate-title { color: var(--muted); }
+.gate-ok { color: var(--ok); font-weight: 500; }
+.who { margin: 6px 0 0; font-size: .84rem; color: var(--muted); }
+.linkbtn { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.banner.warn { background: var(--mark-soft); border-color: var(--mark); }
+.saved select { width: auto; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .filters { display: none; position: static; }
+  .filters.open { display: grid; }
+  .filters-toggle { display: inline-flex; }
+}
+@media (max-width: 520px) {
+  .sheet { padding: 14px; }
+  .opt-row { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .opt-row .check { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body class="gated">
+<div class="gate" id="gate"><div class="gate-card"><h1>HSC Question Bank</h1><p class="gate-title">Loading…</p></div></div>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>HSC Question Bank</h1>
+      <p class="sub" id="summary">Loading…</p>
+      <div class="meter" id="meter" hidden></div>
+      <p class="who"><span id="who-text"></span> <button type="button" class="linkbtn" id="btn-signout">Sign out</button></p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn primary" id="btn-add">Add question</button>
+      <button type="button" class="btn" id="btn-quiz">Quiz</button>
+      <button type="button" class="btn" id="btn-saved">Saved quizzes</button>
+      <button type="button" class="btn" id="btn-coverage">Coverage</button>
+      <button type="button" class="btn" id="btn-admin" hidden>Admin</button>
+    </div>
+  </header>
+
+  <div id="banner"></div>
+
+  <div class="layout">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <h2>Filter by</h2>
+      <div><label class="lab" for="f-subject">Subject</label><select id="f-subject"></select></div>
+      <div><label class="lab" for="f-year">Year</label><select id="f-year"></select></div>
+      <div><label class="lab" for="f-module">Module</label><select id="f-module"></select></div>
+      <div><label class="lab" for="f-iq">Inquiry question</label><select id="f-iq"></select></div>
+      <div><label class="lab" for="f-outcome">Outcome</label><select id="f-outcome"></select></div>
+      <div><label class="lab" for="f-command">Command term</label><select id="f-command"></select></div>
+      <div><label class="lab" for="f-type">Question type</label><select id="f-type"></select></div>
+      <button type="button" class="btn small" id="f-clear">Clear all filters</button>
+      <button type="button" class="btn small ghost" id="btn-deleted" hidden>Recently deleted</button>
+    </aside>
+
+    <main class="main">
+      <div class="quick">
+        <label class="sr" for="q">Quick filter</label>
+        <input id="q" type="search" autocomplete="off" placeholder="Quick filter: module 5 iq1, year 12, 6 marks, PH12-12 or a keyword">
+        <button type="button" class="btn filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters">Filters</button>
+      </div>
+      <p class="parsed" id="parsed" aria-live="polite"></p>
+      <div class="toolbar">
+        <p class="count" id="count"></p>
+        <div class="tool-right">
+          <label class="inline"><input type="checkbox" id="reveal"> Show all marking criteria</label>
+          <button type="button" class="btn small ghost" id="sel-all">Select all shown</button>
+          <label class="inline" for="sort">Sort
+            <select id="sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="module">Module, then IQ</option>
+              <option value="marks-desc">Most marks</option>
+              <option value="marks-asc">Fewest marks</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </main>
+  </div>
+</div>
+
+<div class="selbar" id="selbar" hidden>
+  <div class="selbar-in">
+    <strong id="sel-count"></strong>
+    <button type="button" class="btn small primary" id="sel-quiz">Make a quiz</button>
+    <button type="button" class="btn small" id="copy-q">Copy questions</button>
+    <button type="button" class="btn small" id="copy-qc">Copy with marking criteria</button>
+    <button type="button" class="btn small ghost" id="sel-clear">Clear selection</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var PRESET_SUBJECTS = ['Biology', 'Business Studies', 'Chemistry', 'Economics', 'English Advanced', 'English Standard', 'Geography', 'Legal Studies', 'Mathematics Advanced', 'Mathematics Extension 1', 'Modern History', 'PDHPE', 'Physics', 'Software Engineering', 'Studies of Religion'];
+  var TYPES = ['Multiple choice', 'Short answer', 'Extended response', 'Calculation', 'Data analysis', 'Practical investigation', 'Other'];
+  var COMMAND_TERMS = ['Account', 'Analyse', 'Apply', 'Assess', 'Calculate', 'Clarify', 'Compare', 'Contrast', 'Define', 'Describe', 'Discuss', 'Evaluate', 'Examine', 'Explain', 'Identify', 'Justify', 'Outline', 'Predict', 'Propose', 'Recall', 'Recommend', 'Sketch', 'Summarise'];
+  var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+  var MC = 'Multiple choice';
+  var PREF_KEY = 'hsc-question-bank-filters-v1';
+  var SIGNIN_KEY = 'hsc-question-bank-signin-email';
+  var FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyClP23yLoKV9sOmV80RDE826eb4XxRyrvE',
+    authDomain: 'moorebank-hsc-question-b-1108c.firebaseapp.com',
+    projectId: 'moorebank-hsc-question-b-1108c',
+    storageBucket: 'moorebank-hsc-question-b-1108c.firebasestorage.app',
+    messagingSenderId: '396273165882',
+    appId: '1:396273165882:web:1892608f4d88e217e4b703'
+  };
+  var DOMAIN = 'det.nsw.edu.au';
+  var OWNER = 'haydn.gao1@det.nsw.edu.au';
+  var ROLES = ['viewer', 'editor', 'admin'];
+  var ROLE_LABEL = { viewer: 'Viewer', editor: 'Editor', admin: 'Admin' };
+  var PURGE_DAYS = 30;
+  var BACKUP_DAYS = 30;
+
+  var all = new Map();
+  var questions = [];
+  var quizzes = [];
+  var loaded = false;
+  var loadSlow = false;
+  var online = false;
+  var started = false;
+  var auth = null, fdb = null;
+  var me = null;
+  var lastSync = 0;
+  var unsubs = [];
+  var backupInfo = null;
+  var requestCount = 0;
+  var f = { q: '', subject: '', year: '', module: '', iq: '', outcome: '', type: '', command: '', sort: 'newest' };
+  var expanded = new Set();
+  var selected = new Set();
+  var revealAll = false;
+  var pendingDelete = null;
+  var overlayEl = null, overlaySheet = null, overlayGuard = null;
+  var lastFocus = null;
+  var toastTimer = null;
+  var editorDraft = null;
+  var quizListRedraw = null;
+  var sessionUploads = new Set();
+  function canEdit() { return !!(me && (me.role === 'editor' || me.role === 'admin')); }
+  function isAdmin() { return !!(me && me.role === 'admin'); }
+
+  /* ---------- helpers ---------- */
+  function $(s) { return document.querySelector(s); }
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var p = props || {};
+    Object.keys(p).forEach(function (k) {
+      var v = p[k];
+      if (v == null || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    });
+    var kids = Array.prototype.slice.call(arguments, 2);
+    var flat = [].concat.apply([], kids);
+    flat.forEach(function (kid) {
+      if (kid == null || kid === false) return;
+      el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    });
+    return el;
+  }
+  function str(v) { return typeof v === 'string' ? v.trim() : (v == null ? '' : String(v).trim()); }
+  function num(v) { var n = Math.round(Number(v)); return isFinite(n) && n > 0 ? n : 0; }
+  function eq(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
+  function cmpNat(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function imgId(v) { var t = str(v); return /^[0-9a-f]{32}$/.test(t) ? t : ''; }
+  function hex32() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join(''); }
+  function normModule(s) { return str(s).replace(/^module\s*/i, '').replace(/^mod\.?\s+/i, '').replace(/^m(?=\d)/i, '').trim(); }
+  function normIQ(s) { return str(s).replace(/^inquiry\s*question\s*/i, '').replace(/^iq\s*/i, '').trim(); }
+  function newId() { return fdb.collection('questions').doc().id; }
+  function localDate() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fmtDate(t) { try { return new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+  function isMC(q) { return eq(q.type, MC); }
+
+  function cleanCrit(c) {
+    var mx = num(c && (c.marks != null ? c.marks : c.max));
+    var mn = num(c && c.min);
+    var o = { text: str(c && c.text), marks: mx };
+    if (mn && mn < mx) o.min = mn;
+    return o;
+  }
+  function clean(q) {
+    var o = {
+      subject: str(q.subject),
+      year: str(q.year),
+      module: normModule(q.module),
+      iq: normIQ(q.iq),
+      outcomes: (Array.isArray(q.outcomes) ? q.outcomes : []).map(function (s) { return str(s).toUpperCase(); }).filter(Boolean),
+      type: str(q.type),
+      commandTerm: str(q.commandTerm),
+      marks: num(q.marks),
+      question: str(q.question),
+      criteria: (Array.isArray(q.criteria) ? q.criteria : []).map(cleanCrit).filter(function (c) { return c.text || c.marks; }),
+      sampleAnswer: str(q.sampleAnswer),
+      source: str(q.source)
+    };
+    var al = num(q.answerLines); if (al) o.answerLines = Math.min(al, 99);
+    var qi = imgId(q.questionImage); if (qi) o.questionImage = qi;
+    var ci = imgId(q.criteriaImage); if (ci) o.criteriaImage = ci;
+    var op = (Array.isArray(q.options) ? q.options : []).slice(0, 5).map(str);
+    while (op.length && !op[op.length - 1]) op.pop();
+    if (op.length) o.options = op;
+    var an = str(q.answer).toUpperCase(); if (/^[A-E]$/.test(an)) o.answer = an;
+    var org = str(q.origin); if (org && org.length <= 80) o.origin = org;
+    return o;
+  }
+  function hydrate(id, d) {
+    var c = clean(d || {});
+    c.id = id;
+    c.createdAt = Number(d && d.createdAt) || 0;
+    c.updatedAt = Number(d && d.updatedAt) || c.createdAt;
+    return c;
+  }
+  function hydrateQuiz(id, d) {
+    d = d || {};
+    return {
+      id: id,
+      title: str(d.title) || 'Untitled quiz',
+      origin: str(d.origin),
+      criteria: d.criteria !== false,
+      samples: d.samples !== false,
+      sections: (Array.isArray(d.sections) ? d.sections : []).map(function (s) {
+        return { name: str(s && s.name) || 'Questions', ids: (Array.isArray(s && s.ids) ? s.ids : []).map(str).filter(Boolean) };
+      }),
+      createdAt: Number(d.createdAt) || 0,
+      updatedAt: Number(d.updatedAt) || Number(d.createdAt) || 0
+    };
+  }
+  function critMax(q) { return q.criteria.reduce(function (a, c) { return Math.max(a, c.marks); }, 0); }
+  function totalMarks(q) { return q.marks || critMax(q); }
+  function sortCrit(list) { return list.slice().sort(function (a, b) { return b.marks - a.marks || (b.min || b.marks) - (a.min || a.marks); }); }
+  function critShort(c) { return c.min ? c.min + '–' + c.marks : String(c.marks); }
+  function critLabel(c) { return c.min ? c.min + '–' + c.marks + ' marks' : plural(c.marks, 'mark'); }
+  function parseRange(s) {
+    var t = str(s).replace(/marks?/i, '').trim();
+    var m = t.match(/^(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})$/i);
+    if (m) { var a = Number(m[1]), b = Number(m[2]); if (Math.min(a, b) < 1) return null; return { min: Math.min(a, b), max: Math.max(a, b) }; }
+    m = t.match(/^(\d{1,2})$/);
+    if (m && Number(m[1]) >= 1) return { min: Number(m[1]), max: Number(m[1]) };
+    return null;
+  }
+  function letterCount(q) {
+    var n = Math.max(4, (q.options || []).length);
+    if (q.answer) n = Math.max(n, LETTERS.indexOf(q.answer) + 1);
+    return Math.min(5, n);
+  }
+  function hasOptionText(q) { return !!(q.options && q.options.some(Boolean)); }
+  function fingerprint(q) {
+    if (!q.question) return '';
+    return [q.subject, q.year, q.module, q.iq, totalMarks(q), q.question.replace(/\s+/g, ' ')].join('|').toLowerCase();
+  }
+
+  /* ---------- device cache ---------- */
+  var cacheP = null;
+  function cacheDb() {
+    if (!cacheP) cacheP = new Promise(function (res, rej) {
+      try {
+        var r = indexedDB.open('hsc-question-bank-cache', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('bank'); r.result.createObjectStore('img'); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { rej(r.error); };
+      } catch (e) { rej(e); }
+    });
+    return cacheP;
+  }
+  function cacheTx(store, rw, fn) {
+    return cacheDb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(store, rw ? 'readwrite' : 'readonly');
+        var out = fn(tx.objectStore(store));
+        tx.oncomplete = function () { res(out && 'result' in out ? out.result : undefined); };
+        tx.onerror = function () { rej(tx.error); };
+        tx.onabort = function () { rej(tx.error); };
+      });
+    });
+  }
+  function cacheGet(store, key) { return cacheTx(store, false, function (s) { return s.get(key); }).catch(function () { return null; }); }
+  function cachePut(store, key, val) { return cacheTx(store, true, function (s) { return s.put(val, key); }).catch(function () {}); }
+  function cacheClear() {
+    return Promise.all(['bank', 'img'].map(function (s) { return cacheTx(s, true, function (st) { return st.clear(); }).catch(function () {}); }));
+  }
+  var saveCacheT = null;
+  function saveCacheSoon() {
+    clearTimeout(saveCacheT);
+    saveCacheT = setTimeout(function () {
+      if (!me) return;
+      var obj = {};
+      all.forEach(function (q, id) { obj[id] = q; });
+      cachePut('bank', me.email, { questions: obj, lastSync: lastSync, project: FIREBASE_CONFIG.projectId });
+    }, 600);
+  }
+
+  /* ---------- images ---------- */
+  var imgMem = new Map();
+  function imgUrl(id) {
+    if (imgMem.has(id)) return imgMem.get(id);
+    var p = cacheGet('img', id).then(function (d) {
+      if (typeof d === 'string') return d;
+      return withTimeout(fdb.collection('images').doc(id).get()).then(function (snap) {
+        var data = snap.exists ? snap.data().data : '';
+        if (typeof data !== 'string' || !/^data:image\//.test(data)) throw new Error('missing');
+        cachePut('img', id, data);
+        return data;
+      });
+    });
+    p.catch(function () { imgMem.delete(id); });
+    imgMem.set(id, p);
+    return p;
+  }
+  function loadImage(src) {
+    return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; });
+  }
+  async function canvasBlob(src, maxSide, type, quality) {
+    var im = await loadImage(src);
+    var sc = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight));
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(im.naturalWidth * sc)); cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.drawImage(im, 0, 0, cv.width, cv.height);
+    var blob = await new Promise(function (res) { cv.toBlob(res, type, quality); });
+    return { blob: blob, w: cv.width, h: cv.height };
+  }
+  function blobToDataURL(b) {
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.readAsDataURL(b); });
+  }
+  function dataURLToBlob(u) {
+    var m = /^data:([^;,]+)(;base64)?,(.*)$/s.exec(u);
+    if (!m) return null;
+    if (!m[2]) return new Blob([decodeURIComponent(m[3])], { type: m[1] });
+    var bin = atob(m[3]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: m[1] });
+  }
+  /* Images live in the database, which caps each record near 1 MB, so shrink them until they fit. */
+  async function compressImage(blob) {
+    var url = URL.createObjectURL(blob);
+    try {
+      var steps = [[1800, 0.85], [1500, 0.8], [1200, 0.75], [1000, 0.7], [800, 0.65]];
+      for (var i = 0; i < steps.length; i++) {
+        var c = await canvasBlob(url, steps[i][0], 'image/jpeg', steps[i][1]);
+        if (!c.blob) continue;
+        var d = await blobToDataURL(c.blob);
+        if (d.length <= 700000) return d;
+      }
+    } catch (e) {
+      throw new Error('That file could not be read as an image. Try a PNG or JPG screenshot.');
+    } finally { URL.revokeObjectURL(url); }
+    throw new Error('That image is too large to store. Try cropping it or using a smaller screenshot.');
+  }
+  async function storeImage(blob) {
+    var data = await compressImage(blob);
+    var id = hex32();
+    await withTimeout(fdb.collection('images').doc(id).set({ data: data, size: data.length, by: me.email, at: Date.now() }));
+    imgMem.set(id, Promise.resolve(data));
+    cachePut('img', id, data);
+    return id;
+  }
+  async function removeImage(id) {
+    await withTimeout(fdb.collection('images').doc(id).delete());
+    imgMem.delete(id);
+    cacheTx('img', true, function (s) { return s.delete(id); }).catch(function () {});
+  }
+  function canImages() { return canEdit(); }
+  function prepareImage(file) { return Promise.resolve(file); }
+  function refreshUsage() {}
+  function drawMeter() { $('#meter').hidden = true; }
+  function imgEl(id, alt) {
+    var img = h('img', { class: 'q-img', alt: alt, loading: 'lazy' });
+    function missing() { if (img.isConnected || img.parentNode) img.replaceWith(h('p', { class: 'img-missing' }, 'This image could not be loaded.')); }
+    img.addEventListener('error', missing);
+    imgUrl(id).then(function (u) { img.src = u; }, function () { setTimeout(missing, 0); });
+    return img;
+  }
+  function assetInUse(id, exceptQid) {
+    var used = false;
+    all.forEach(function (x) { if (!used && !x.purged && x.id !== exceptQid && (x.questionImage === id || x.criteriaImage === id)) used = true; });
+    return used;
+  }
+  async function releaseAsset(id, qid) {
+    if (!id || !canEdit() || assetInUse(id, qid)) return;
+    try { await removeImage(id); } catch (e) { /* an unused image costs little; leave it */ }
+  }
+
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3600);
+  }
+  function errText(e) {
+    var c = e && e.code;
+    if (c === 'permission-denied') return 'You do not have permission to do that. If your access was just changed, reload the page.';
+    if (c === 'resource-exhausted') return 'The bank has reached today’s free usage limit. It resets each evening, around 6–7 pm Sydney time.';
+    if (c === 'unavailable' || c === 'deadline-exceeded') return 'Cannot reach the question bank right now. Check your connection and try again.';
+    if (c === 'auth/invalid-email') return 'That email address does not look right.';
+    if (c === 'auth/invalid-action-code' || c === 'auth/expired-action-code') return 'That sign-in link has expired or was already used. Ask for a new one below.';
+    if (c === 'auth/quota-exceeded') return 'Too many sign-in emails have been sent today. Try again tomorrow.';
+    if (c === 'auth/too-many-requests') return 'Too many attempts. Wait a few minutes and try again.';
+    if (c === 'auth/unauthorized-continue-uri' || c === 'auth/unauthorized-domain') return 'This web address is not on the list of allowed sites. Add it under Authentication → Settings → Authorised domains in Firebase.';
+    if (c === 'auth/operation-not-allowed') return 'Email-link sign-in is switched off. Turn it on in Firebase under Authentication → Sign-in method → Email/Password.';
+    if (c === 'auth/network-request-failed') return 'Cannot reach the sign-in service. Check your connection and try again.';
+    if (e && e.name === 'QuotaExceededError') return 'This browser has run out of storage space.';
+    return (e && e.message) ? e.message : 'Something went wrong. Try again.';
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'unavailable' }); }, ms || 20000); })]);
+  }
+  async function saveFile(name, data, mime) {
+    var url = URL.createObjectURL(new Blob([data], { type: mime }));
+    var a = h('a', { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  /* ---------- storage ---------- */
+  function savePrefs() {
+    try { localStorage.setItem(PREF_KEY, JSON.stringify({ f: f, revealAll: revealAll })); } catch (e) { /* not essential */ }
+  }
+  function loadPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+      if (!p || !p.f) return;
+      Object.keys(f).forEach(function (k) { if (typeof p.f[k] === 'string') f[k] = p.f[k]; });
+      revealAll = !!p.revealAll;
+    } catch (e) { /* ignore */ }
+    $('#q').value = f.q;
+    $('#sort').value = f.sort;
+    if (!$('#sort').value) { f.sort = 'newest'; $('#sort').value = 'newest'; }
+    $('#reveal').checked = revealAll;
+  }
+  function pruneSets() {
+    var ids = new Set(questions.map(function (q) { return q.id; }));
+    [expanded, selected].forEach(function (s) { Array.from(s).forEach(function (id) { if (!ids.has(id)) s.delete(id); }); });
+  }
+  function TS() { return firebase.firestore.FieldValue.serverTimestamp(); }
+  function hydrateDoc(id, d) {
+    d = d || {};
+    var c = hydrate(id, d);
+    c.deleted = !!d.deleted;
+    c.purged = !!d.purged;
+    if (d.deletedAt) c.deletedAt = Number(d.deletedAt) || 0;
+    if (d.deletedBy) c.deletedBy = str(d.deletedBy);
+    if (d.by) c.by = str(d.by);
+    c.ts = d.ts && typeof d.ts.toMillis === 'function' ? d.ts.toMillis() : (Number(d.ts) || 0);
+    return c;
+  }
+  function rebuild() {
+    questions = [];
+    all.forEach(function (q) { if (!q.deleted && !q.purged) questions.push(q); });
+    pruneSets();
+  }
+  function applyLocal(id, data) {
+    var prev = all.get(id);
+    all.set(id, hydrateDoc(id, Object.assign({}, data, { ts: prev ? prev.ts : 0 })));
+    rebuild(); renderAll();
+    return prev;
+  }
+  function undoLocal(id, prev) {
+    if (prev) all.set(id, prev); else all.delete(id);
+    rebuild(); renderAll();
+  }
+  async function writeQuestion(id, data, local) {
+    var prev = applyLocal(id, local || data);
+    data.ts = TS();
+    try { await withTimeout(fdb.collection('questions').doc(id).set(data)); }
+    catch (e) { undoLocal(id, prev); throw e; }
+    saveCacheSoon();
+  }
+  async function saveQuestion(q) {
+    var body = clean(q);
+    body.createdAt = q.createdAt || Date.now();
+    body.updatedAt = Date.now();
+    body.by = me.email;
+    body.deleted = false;
+    await writeQuestion(q.id, body, Object.assign({}, body));
+  }
+  function stored(q) {
+    var body = clean(q);
+    body.createdAt = q.createdAt || 0; body.updatedAt = q.updatedAt || 0;
+    if (q.by) body.by = q.by;
+    return body;
+  }
+  async function deleteQuestion(id) {
+    var q = all.get(id); if (!q) return;
+    var body = stored(q);
+    body.deleted = true; body.deletedAt = Date.now(); body.deletedBy = me.email;
+    await writeQuestion(id, body, Object.assign({}, body));
+  }
+  async function restoreQuestion(id) {
+    var q = all.get(id); if (!q || q.purged) return;
+    var body = stored(q);
+    body.deleted = false; body.updatedAt = Date.now(); body.by = me.email;
+    await writeQuestion(id, body, Object.assign({}, body));
+  }
+  async function purgeQuestion(id) {
+    var q = all.get(id); if (!q) return;
+    var imgs = [q.questionImage, q.criteriaImage].filter(Boolean);
+    var body = { purged: true, deleted: true, deletedAt: q.deletedAt || Date.now(), deletedBy: q.deletedBy || me.email };
+    await writeQuestion(id, body, Object.assign({}, body));
+    for (var i = 0; i < imgs.length; i++) await releaseAsset(imgs[i], id);
+  }
+  function startSync() {
+    var since = Math.max(0, lastSync - 60000);
+    var query = fdb.collection('questions').where('ts', '>', firebase.firestore.Timestamp.fromMillis(since));
+    var first = true;
+    unsubs.push(query.onSnapshot(function (snap) {
+      online = true; loadSlow = false;
+      snap.docChanges().forEach(function (ch) {
+        var d = ch.doc;
+        if (ch.type === 'removed') { all.delete(d.id); return; }
+        var q = hydrateDoc(d.id, d.data({ serverTimestamps: 'estimate' }));
+        all.set(d.id, q);
+        if (!d.metadata.hasPendingWrites && q.ts > lastSync) lastSync = q.ts;
+      });
+      rebuild(); loaded = true; renderAll(); saveCacheSoon();
+      if (first) { first = false; afterFirstSync(); }
+    }, function (e) {
+      online = false; loaded = true; loadSlow = true;
+      toast(errText(e)); renderAll();
+    }));
+  }
+  function afterFirstSync() {
+    if (!isAdmin()) return;
+    autoPurge();
+    fdb.collection('meta').doc('backup').get().then(function (s) { backupInfo = s.exists ? s.data() : {}; renderBanner(); }, function () {});
+    fdb.collection('requests').get().then(function (s) { requestCount = s.size; renderBanner(); }, function () {});
+  }
+  async function autoPurge() {
+    var cutoff = Date.now() - PURGE_DAYS * 86400000, n = 0;
+    var old = [];
+    all.forEach(function (q) { if (q.deleted && !q.purged && q.deletedAt && q.deletedAt < cutoff) old.push(q.id); });
+    for (var i = 0; i < old.length && i < 100; i++) { try { await purgeQuestion(old[i]); n++; } catch (e) { break; } }
+    if (n) toast('Removed ' + plural(n, 'question') + ' deleted more than ' + PURGE_DAYS + ' days ago.');
+  }
+
+  /* ---------- sign-in ---------- */
+  var linkMode = false;
+  function gate(title, kids) {
+    document.body.classList.add('gated');
+    var g = $('#gate');
+    g.hidden = false;
+    g.replaceChildren(h('div', { class: 'gate-card' }, h('h1', {}, 'HSC Question Bank'), title ? h('p', { class: 'gate-title' }, title) : null, kids));
+    var first = g.querySelector('input'); if (first) first.focus();
+  }
+  function gateError(msg) { gate('Something is stopping the bank from loading', [h('p', {}, msg), h('button', { type: 'button', class: 'btn', onclick: function () { location.reload(); } }, 'Try again')]); }
+  function emailOk(v) { return new RegExp('^[^\\s@]+@' + DOMAIN.replace(/\./g, '\\.') + '$', 'i').test(v); }
+  function gateSignIn(note) {
+    var inp = h('input', { type: 'email', id: 'gate-email', autocomplete: 'email', placeholder: 'firstname.lastname@' + DOMAIN });
+    try { inp.value = localStorage.getItem(SIGNIN_KEY) || ''; } catch (e) {}
+    var err = h('p', { class: 'form-err', role: 'alert' }, note || '');
+    var btn = h('button', { type: 'submit', class: 'btn primary' }, 'Email me a sign-in link');
+    var form = h('form', { class: 'form', novalidate: true, onsubmit: async function (e) {
+      e.preventDefault();
+      var v = str(inp.value).toLowerCase();
+      if (!emailOk(v)) { err.textContent = 'Use your department email, ending in @' + DOMAIN + '.'; inp.focus(); return; }
+      btn.disabled = true; err.textContent = '';
+      try {
+        await auth.sendSignInLinkToEmail(v, { url: location.origin + location.pathname, handleCodeInApp: true });
+        try { localStorage.setItem(SIGNIN_KEY, v); } catch (e2) {}
+        gate('Check your email', [
+          h('p', {}, 'We sent a sign-in link to ' + v + '. Open it on this device and you will be signed in. You only need to do this once per device.'),
+          h('p', { class: 'hint' }, 'It can take a minute to arrive. If it is not in your inbox, check Junk or quarantine and mark it as safe.'),
+          h('button', { type: 'button', class: 'btn', onclick: function () { gateSignIn(); } }, 'Use a different email')]);
+      } catch (ex) { btn.disabled = false; err.textContent = errText(ex); }
+    } },
+      field('Department email', 'gate-email', inp), err, btn);
+    gate('Sign in with your department email. We will email you a link, so there is no password to remember.', form);
+  }
+  function gateConfirm() {
+    var inp = h('input', { type: 'email', id: 'gate-email', autocomplete: 'email', placeholder: 'firstname.lastname@' + DOMAIN });
+    var err = h('p', { class: 'form-err', role: 'alert' });
+    var form = h('form', { class: 'form', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var v = str(inp.value).toLowerCase();
+      if (!emailOk(v)) { err.textContent = 'Use your department email, ending in @' + DOMAIN + '.'; return; }
+      finishLink(v);
+    } }, field('Department email', 'gate-email', inp), err, h('button', { type: 'submit', class: 'btn primary' }, 'Finish signing in'));
+    gate('You opened the link on a different device or browser. Type your email to finish signing in.', form);
+  }
+  function finishLink(email) {
+    linkMode = true;
+    gate('Signing you in…', []);
+    auth.signInWithEmailLink(email, location.href).then(function () {
+      try { localStorage.removeItem(SIGNIN_KEY); } catch (e) {}
+      history.replaceState(null, '', location.pathname);
+      linkMode = false;
+      if (auth.currentUser) onUser(auth.currentUser);
+    }, function (e) {
+      history.replaceState(null, '', location.pathname);
+      linkMode = false;
+      gateSignIn(errText(e));
+    });
+  }
+  function signOut() {
+    unsubs.forEach(function (u) { try { u(); } catch (e) {} });
+    unsubs = [];
+    Promise.all([cacheClear(), auth.signOut()]).catch(function () {}).then(function () { location.reload(); });
+  }
+  function gateNoAccess() {
+    var box = h('div', { class: 'form' });
+    function draw(sent) {
+      box.replaceChildren(
+        h('p', {}, 'You are signed in as ' + me.email + ', but you have not been given access to this bank yet.'),
+        sent ? h('p', { class: 'gate-ok' }, 'Your request has been sent. You will get in as soon as it is approved: just reload this page.')
+          : h('button', { type: 'button', class: 'btn primary', onclick: function (e) {
+            e.currentTarget.disabled = true;
+            fdb.collection('requests').doc(me.email).set({ email: me.email, at: TS() }).then(function () { draw(true); }, function (ex) { toast(errText(ex)); draw(false); });
+          } }, 'Request access'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: signOut }, 'Sign out'));
+    }
+    draw(false);
+    gate('No access yet', box);
+    fdb.collection('requests').doc(me.email).get().then(function (s) { if (s.exists) draw(true); }, function () {});
+  }
+  function onUser(u) {
+    var email = str(u.email).toLowerCase();
+    if (!u.emailVerified || !emailOk(email)) {
+      gate('Wrong account', [h('p', {}, 'This bank only accepts department emails ending in @' + DOMAIN + '.'), h('button', { type: 'button', class: 'btn primary', onclick: signOut }, 'Sign out')]);
+      return;
+    }
+    if (me && me.email === email) return;
+    me = { email: email, role: '' };
+    gate('Checking your access…', []);
+    unsubs.push(fdb.collection('members').doc(email).onSnapshot(function (snap) {
+      var r = snap.exists ? snap.data().role : '';
+      var role = email === OWNER ? 'admin' : (ROLES.indexOf(r) >= 0 ? r : '');
+      if (!role) {
+        if (started) { location.reload(); return; }
+        me.role = ''; gateNoAccess(); return;
+      }
+      var changed = me.role && me.role !== role;
+      me.role = role;
+      if (!started) startApp();
+      else if (changed) { renderAll(); toast('Your access is now: ' + ROLE_LABEL[role] + '.'); }
+    }, function (e) {
+      if (email === OWNER && !started) { me.role = 'admin'; startApp(); return; }
+      gateError(errText(e));
+    }));
+  }
+  async function startApp() {
+    started = true;
+    document.body.classList.remove('gated');
+    $('#gate').hidden = true;
+    var c = await cacheGet('bank', me.email);
+    if (c && c.project === FIREBASE_CONFIG.projectId && c.questions) {
+      Object.keys(c.questions).forEach(function (id) { all.set(id, hydrateDoc(id, c.questions[id])); });
+      lastSync = Number(c.lastSync) || 0;
+      rebuild(); loaded = true;
+    }
+    renderAll();
+    startSync();
+    setTimeout(function () { if (!online) { loadSlow = true; renderAll(); } }, 12000);
+  }
+  function boot() {
+    loadPrefs();
+    if (!window.firebase || !firebase.initializeApp || !firebase.firestore || !firebase.auth) {
+      gateError('The page could not load its sign-in and database tools from Google. This network may be blocking them. Try again on another network, or ask IT to allow www.gstatic.com and firestore.googleapis.com.');
+      return;
+    }
+    try { firebase.initializeApp(FIREBASE_CONFIG); auth = firebase.auth(); fdb = firebase.firestore(); }
+    catch (e) { gateError(errText(e)); return; }
+    gate('Loading…', []);
+    if (auth.isSignInWithEmailLink(location.href)) {
+      var em = '';
+      try { em = localStorage.getItem(SIGNIN_KEY) || ''; } catch (e) {}
+      if (em) finishLink(em); else { linkMode = true; gateConfirm(); }
+    }
+    auth.onAuthStateChanged(function (u) {
+      if (linkMode) return;
+      if (!u) { gateSignIn(); return; }
+      onUser(u);
+    });
+  }
+
+  /* ---------- filtering ---------- */
+  function parseQuick(text) {
+    var out = { module: '', iq: '', outcome: '', year: '', marks: '', text: '' };
+    var rest = text;
+    rest = rest.replace(/\b(\d{1,2})\s*marks?\b/i, function (_, n) { out.marks = String(Number(n)); return ' '; });
+    rest = rest.replace(/\b(?:year|yr|y)\s*(11|12)\b/i, function (_, n) { out.year = n; return ' '; });
+    rest = rest.replace(/\b(?:module|mod|m)\s*(\d+)(?!\d)/i, function (_, n) { out.module = n; return ' '; });
+    rest = rest.replace(/\b(?:inquiry question|iq)\s*(\d+)(?!\d)/i, function (_, n) { out.iq = n; return ' '; });
+    rest = rest.replace(/\b[a-z]{2,3}\d{1,2}-\d{1,2}[a-z]?\b/i, function (m) { out.outcome = m.toUpperCase(); return ' '; });
+    out.text = rest.replace(/\s+/g, ' ').trim();
+    return out;
+  }
+  function matches(q, qk) {
+    if (f.subject && !eq(q.subject, f.subject)) return false;
+    if (f.year && q.year !== f.year) return false;
+    if (f.module && !eq(q.module, f.module)) return false;
+    if (f.iq && !eq(q.iq, f.iq)) return false;
+    if (f.outcome && !q.outcomes.some(function (o) { return eq(o, f.outcome); })) return false;
+    if (f.type && !eq(q.type, f.type)) return false;
+    if (f.command && !eq(q.commandTerm, f.command)) return false;
+    if (qk.module && !eq(q.module, qk.module)) return false;
+    if (qk.iq && !eq(q.iq, qk.iq)) return false;
+    if (qk.year && q.year !== qk.year) return false;
+    if (qk.marks && totalMarks(q) !== Number(qk.marks)) return false;
+    if (qk.outcome && !q.outcomes.some(function (o) { return eq(o, qk.outcome); })) return false;
+    if (qk.text) {
+      var hay = [q.question, q.subject, q.commandTerm, q.sampleAnswer, q.source, q.outcomes.join(' '), (q.options || []).join(' '), q.criteria.map(function (c) { return c.text; }).join(' ')].join(' ').toLowerCase();
+      var words = qk.text.toLowerCase().split(' ');
+      for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
+    }
+    return true;
+  }
+  function sortWith(list, s) {
+    var a = list.slice();
+    a.sort(function (x, y) {
+      if (s === 'oldest') return x.createdAt - y.createdAt;
+      if (s === 'marks-desc') return totalMarks(y) - totalMarks(x) || y.createdAt - x.createdAt;
+      if (s === 'marks-asc') return totalMarks(x) - totalMarks(y) || y.createdAt - x.createdAt;
+      if (s === 'module') return cmpNat(x.subject, y.subject) || cmpNat(x.module, y.module) || cmpNat(x.iq, y.iq) || y.createdAt - x.createdAt;
+      return y.createdAt - x.createdAt;
+    });
+    return a;
+  }
+  function sorted(list) { return sortWith(list, f.sort); }
+  function shownList() {
+    var qk = parseQuick(f.q);
+    return sorted(questions.filter(function (q) { return matches(q, qk); }));
+  }
+
+  /* ---------- facets ---------- */
+  function tally(items, keyFn) {
+    var m = new Map();
+    items.forEach(function (it) {
+      [].concat(keyFn(it)).forEach(function (raw) {
+        if (!raw) return;
+        var k = String(raw).toLowerCase();
+        var e = m.get(k) || { value: raw, count: 0 };
+        e.count++; m.set(k, e);
+      });
+    });
+    return Array.from(m.values()).sort(function (a, b) { return cmpNat(a.value, b.value); });
+  }
+  function fillSelect(id, entries, key, allLabel, labelFn) {
+    var sel = $(id);
+    var cur = f[key];
+    sel.replaceChildren(h('option', { value: '' }, allLabel));
+    var found = false;
+    entries.forEach(function (e) {
+      sel.append(h('option', { value: e.value }, labelFn(e.value) + ' (' + e.count + ')'));
+      if (cur && eq(e.value, cur)) { f[key] = e.value; found = true; }
+    });
+    if (cur && !found && loaded) f[key] = '';
+    sel.value = f[key];
+  }
+  function renderFacets() {
+    fillSelect('#f-subject', tally(questions, function (q) { return q.subject; }), 'subject', 'All subjects', function (v) { return v; });
+    var pool = questions.filter(function (q) { return !f.subject || eq(q.subject, f.subject); });
+    fillSelect('#f-year', tally(pool, function (q) { return q.year; }), 'year', 'All years', function (v) { return 'Year ' + v; });
+    pool = pool.filter(function (q) { return !f.year || q.year === f.year; });
+    fillSelect('#f-module', tally(pool, function (q) { return q.module; }), 'module', 'All modules', function (v) { return 'Module ' + v; });
+    pool = pool.filter(function (q) { return !f.module || eq(q.module, f.module); });
+    fillSelect('#f-iq', tally(pool, function (q) { return q.iq; }), 'iq', 'All inquiry questions', function (v) { return 'IQ' + v; });
+    pool = pool.filter(function (q) { return !f.iq || eq(q.iq, f.iq); });
+    fillSelect('#f-outcome', tally(pool, function (q) { return q.outcomes; }), 'outcome', 'All outcomes', function (v) { return v; });
+    fillSelect('#f-command', tally(questions, function (q) { return q.commandTerm; }), 'command', 'All command terms', function (v) { return v; });
+    fillSelect('#f-type', tally(questions, function (q) { return q.type; }), 'type', 'All types', function (v) { return v; });
+  }
+
+  /* ---------- rendering ---------- */
+  function tag(text, cls) { return h('span', { class: 'tag' + (cls ? ' ' + cls : '') }, text); }
+  function marksBadge(n) { return h('span', { class: 'marks' }, h('b', {}, String(n)), n === 1 ? ' mark' : ' marks'); }
+  function optionsList(q, showAnswer) {
+    if (!isMC(q) || !hasOptionText(q)) return null;
+    return h('ol', { class: 'opts' }, q.options.map(function (t, i) {
+      var L = LETTERS[i], right = showAnswer && q.answer === L;
+      return h('li', { class: right ? 'right' : null }, h('span', { class: 'opt-l' }, L + '.'), h('span', {}, t || ''), right ? h('span', { class: 'opt-ok' }, 'Correct') : null);
+    }));
+  }
+  function critTable(q) {
+    return h('div', { class: 'table-wrap' }, h('table', { class: 'crit' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Criteria'), h('th', { class: 'mk' }, 'Marks'))),
+      h('tbody', {}, sortCrit(q.criteria).map(function (c) { return h('tr', {}, h('td', { class: 't' }, c.text), h('td', { class: 'm' }, critShort(c))); }))));
+  }
+  function critBlock(q) {
+    var box = h('div', { class: 'crit-box' });
+    var mcAns = isMC(q) && q.answer;
+    if (mcAns) box.append(h('p', { class: 'answer' }, 'Correct answer: ' + q.answer));
+    if (q.criteriaImage) box.append(imgEl(q.criteriaImage, 'Marking criteria'));
+    if (q.criteria.length) box.append(critTable(q));
+    else if (!q.criteriaImage && !mcAns) box.append(h('p', { class: 'muted', style: 'margin:0' }, isMC(q) ? 'No correct answer saved for this question.' : 'No marking criteria saved for this question.'));
+    if (q.sampleAnswer) box.append(h('div', { class: 'sample' }, h('h4', {}, isMC(q) ? 'Explanation' : 'Sample answer'), h('p', {}, q.sampleAnswer)));
+    if (q.source) box.append(h('p', { class: 'source' }, 'Source: ' + q.source));
+    return box;
+  }
+
+  function card(q) {
+    var open = revealAll || expanded.has(q.id);
+    var total = totalMarks(q);
+    var armed = pendingDelete === q.id;
+    var tags = [];
+    if (q.subject) tags.push(tag(q.subject));
+    if (q.year) tags.push(tag('Year ' + q.year));
+    if (q.module) tags.push(tag('Module ' + q.module, 'mod'));
+    if (q.iq) tags.push(tag('IQ' + q.iq, 'mod'));
+    if (q.type) tags.push(tag(q.type));
+    if (q.answerLines && !isMC(q)) tags.push(tag('Answer: ' + plural(q.answerLines, 'line')));
+    var meta = [];
+    if (q.commandTerm) meta.push(h('span', { class: 'cmd' }, 'Command term: ' + q.commandTerm));
+    q.outcomes.forEach(function (o) {
+      meta.push(h('button', { type: 'button', class: 'chip', title: 'Show only ' + o, onclick: function () { f.outcome = o; renderAll(); window.scrollTo(0, 0); } }, o));
+    });
+    var showLabel = isMC(q) ? (open ? 'Hide answer' : 'Show answer') : (open ? 'Hide marking criteria' : 'Show marking criteria');
+    return h('article', { class: 'card' + (selected.has(q.id) ? ' selected' : '') },
+      h('div', { class: 'card-head' },
+        h('label', { class: 'pick' }, h('input', { type: 'checkbox', 'aria-label': 'Select this question', checked: selected.has(q.id) ? true : null, onchange: function (e) { if (e.target.checked) selected.add(q.id); else selected.delete(q.id); renderSel(); e.target.closest('.card').classList.toggle('selected', e.target.checked); } })),
+        h('div', { class: 'tags' }, tags),
+        total ? marksBadge(total) : null),
+      q.question ? h('p', { class: 'q-text' }, q.question) : null,
+      q.questionImage ? imgEl(q.questionImage, 'Question image') : null,
+      optionsList(q, open),
+      meta.length ? h('div', { class: 'meta' }, meta) : null,
+      open ? critBlock(q) : null,
+      h('div', { class: 'card-actions' },
+        revealAll ? null : h('button', { type: 'button', class: 'btn small', 'aria-expanded': String(open), onclick: function () { if (expanded.has(q.id)) expanded.delete(q.id); else expanded.add(q.id); renderList(); } }, showLabel),
+        h('span', { class: 'gap' }),
+        canEdit() ? h('button', { type: 'button', class: 'btn small ghost', onclick: function () { openEditor(q); } }, 'Edit') : null,
+        canEdit() ? h('button', { type: 'button', class: 'btn small ghost', onclick: function () { openEditor(q, { duplicate: true }); } }, 'Duplicate') : null,
+        canEdit() ? h('button', { type: 'button', class: 'btn small ghost danger' + (armed ? ' armed' : ''), onclick: function () { onDelete(q); } }, armed ? 'Confirm delete' : 'Delete') : null));
+  }
+  function onDelete(q) {
+    if (pendingDelete !== q.id) {
+      pendingDelete = q.id;
+      setTimeout(function () { if (pendingDelete === q.id) { pendingDelete = null; renderList(); } }, 4000);
+      renderList();
+      return;
+    }
+    pendingDelete = null;
+    deleteQuestion(q.id).then(function () { toast('Moved to Recently deleted. You can bring it back for ' + PURGE_DAYS + ' days.'); }).catch(function (e) { toast(errText(e)); renderList(); });
+  }
+
+  function renderList() {
+    var list = $('#list');
+    list.replaceChildren();
+    if (!loaded) {
+      list.append(h('div', { class: 'empty' },
+        h('p', { class: 'empty-title' }, loadSlow ? 'Still trying to reach the question bank…' : 'Loading the question bank…'),
+        loadSlow ? h('p', {}, 'This is taking longer than usual. The school network may be blocking it, or the connection may be down.') : null));
+      return;
+    }
+    if (!questions.length) {
+      list.append(h('div', { class: 'empty' },
+        h('p', { class: 'empty-title' }, 'No questions yet'),
+        h('p', {}, canEdit() ? 'Add a question with its marking criteria, tag it with a module, inquiry question and outcomes, then filter by any of them here.' : 'No one has added questions yet. Check back soon.'),
+        canEdit() ? h('button', { type: 'button', class: 'btn primary', onclick: function () { openEditor(null); } }, 'Add your first question') : null));
+      return;
+    }
+    var shown = shownList();
+    if (!shown.length) {
+      list.append(h('div', { class: 'empty' },
+        h('p', { class: 'empty-title' }, 'No questions match these filters'),
+        h('button', { type: 'button', class: 'btn', onclick: clearFilters }, 'Clear all filters')));
+      return;
+    }
+    shown.forEach(function (q) { list.append(card(q)); });
+  }
+  function renderParsed() {
+    var qk = parseQuick(f.q);
+    var box = $('#parsed');
+    box.replaceChildren();
+    var bits = [];
+    if (qk.year) bits.push('Year ' + qk.year);
+    if (qk.module) bits.push('Module ' + qk.module);
+    if (qk.iq) bits.push('IQ' + qk.iq);
+    if (qk.outcome) bits.push('Outcome ' + qk.outcome);
+    if (qk.marks) bits.push(plural(Number(qk.marks), 'mark'));
+    if (bits.length || qk.text) {
+      box.append('Filtering by');
+      bits.forEach(function (b) { box.append(tag(b, 'mod')); });
+      if (qk.text) box.append(tag('“' + qk.text + '”'));
+    }
+  }
+  function renderCount() {
+    var shown = loaded ? shownList() : [];
+    var m = shown.reduce(function (a, q) { return a + totalMarks(q); }, 0);
+    $('#count').textContent = loaded ? plural(shown.length, 'question') + ' · ' + plural(m, 'mark') : '';
+    $('#summary').textContent = loaded ? (questions.length ? plural(questions.length, 'question') + ' in the shared bank' : 'The bank is empty') : 'Loading…';
+  }
+  function renderSel() {
+    var n = selected.size;
+    $('#selbar').hidden = n === 0;
+    $('#sel-count').textContent = n + ' selected';
+  }
+  function renderBanner() {
+    var box = $('#banner');
+    box.replaceChildren();
+    if (!started) return;
+    if (loadSlow && !online) {
+      box.append(h('div', { class: 'banner warn' }, h('p', {}, loaded && questions.length
+        ? 'Cannot reach the question bank right now, so you are seeing the copy saved on this device. Changes cannot be saved until the connection is back.'
+        : 'Cannot reach the question bank right now. Check your connection, or try a different network.'),
+        h('button', { type: 'button', class: 'btn small', onclick: function () { location.reload(); } }, 'Try again')));
+    }
+    if (isAdmin() && requestCount) {
+      box.append(h('div', { class: 'banner' }, h('p', {}, plural(requestCount, 'person') .replace('persons', 'people') + (requestCount === 1 ? ' has' : ' have') + ' asked for access.'),
+        h('button', { type: 'button', class: 'btn small', onclick: showAdmin }, 'Review')));
+    }
+    if (isAdmin() && backupInfo && questions.length && (!backupInfo.at || Date.now() - backupInfo.at > BACKUP_DAYS * 86400000)) {
+      box.append(h('div', { class: 'banner' }, h('p', {}, backupInfo.at ? 'The last backup was on ' + fmtDate(backupInfo.at) + '. It is worth downloading a fresh one.' : 'No backup has been downloaded yet. A backup file is the only way back if questions are lost.'),
+        h('button', { type: 'button', class: 'btn small', onclick: function (e) { doExport(e.currentTarget); } }, 'Download a backup')));
+    }
+  }
+  function renderRole() {
+    var who = $('#who-text');
+    who.textContent = me ? me.email + ' · ' + (ROLE_LABEL[me.role] || '') : '';
+    $('#btn-add').hidden = !canEdit();
+    $('#btn-admin').hidden = !isAdmin();
+    var n = deletedList().length;
+    $('#btn-deleted').hidden = !canEdit();
+    $('#btn-deleted').textContent = 'Recently deleted' + (n ? ' (' + n + ')' : '');
+  }
+  function renderAll() {
+    renderFacets(); renderParsed(); renderCount(); renderList(); renderSel(); renderBanner(); renderRole(); drawMeter(); savePrefs();
+  }
+  function clearFilters() {
+    f.q = ''; f.subject = ''; f.year = ''; f.module = ''; f.iq = ''; f.outcome = ''; f.type = ''; f.command = '';
+    $('#q').value = '';
+    renderAll();
+  }
+  function applyFilter(o) {
+    f.q = ''; $('#q').value = '';
+    f.subject = o.subject || ''; f.year = o.year || ''; f.module = o.module || ''; f.iq = o.iq || ''; f.outcome = o.outcome || '';
+    f.type = ''; f.command = '';
+    closeOverlay(true);
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- overlay ---------- */
+  function closeOverlay(force) {
+    if (!overlayEl) return;
+    if (!force && overlayGuard && overlayGuard()) { askDiscard(); return; }
+    overlayEl.remove(); overlayEl = null; overlaySheet = null; overlayGuard = null; editorDraft = null; quizListRedraw = null;
+    document.body.classList.remove('lock');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+  function askDiscard() {
+    if (!overlaySheet || overlaySheet.querySelector('.discard')) { var ex = overlaySheet && overlaySheet.querySelector('.discard button'); if (ex) ex.focus(); return; }
+    var keep = h('button', { type: 'button', class: 'btn small' }, 'Keep editing');
+    var bar = h('div', { class: 'discard', role: 'alert' },
+      h('p', {}, 'You have changes that are not saved.'),
+      keep,
+      h('button', { type: 'button', class: 'btn small danger armed', onclick: function () { closeOverlay(true); } }, 'Discard changes'));
+    keep.addEventListener('click', function () { bar.remove(); });
+    overlaySheet.querySelector('.sheet-head').after(bar);
+    overlayEl.scrollTop = 0;
+    keep.focus();
+  }
+  function openOverlay(title, body, cls, guard) {
+    if (overlayEl) { overlayEl.remove(); overlayEl = null; } else { lastFocus = document.activeElement; }
+    editorDraft = null; quizListRedraw = null; overlayGuard = guard || null;
+    var sheet = h('div', { class: 'sheet' + (cls ? ' ' + cls : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('div', { class: 'sheet-head' }, h('h2', {}, title), h('button', { type: 'button', class: 'btn small ghost', onclick: function () { closeOverlay(false); } }, 'Close')),
+      body);
+    overlayEl = h('div', { class: 'overlay' }, sheet);
+    overlaySheet = sheet;
+    document.body.append(overlayEl);
+    document.body.classList.add('lock');
+    overlayEl.scrollTop = 0;
+    return sheet;
+  }
+
+  /* ---------- editor ---------- */
+  function segmented(opts, cur, onPick) {
+    return h('div', { class: 'seg', role: 'group' }, opts.map(function (o) {
+      return h('button', { type: 'button', 'aria-pressed': String(o[0] === cur), onclick: function () { onPick(o[0]); } }, o[1]);
+    }));
+  }
+  function imagePicker(st, label, canChange) {
+    var wrap = h('div', { class: 'imgpick' });
+    var input = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    function draw() {
+      wrap.replaceChildren();
+      var has = !!(st.file || st.id);
+      if (st.file) wrap.append(h('img', { src: st.preview, alt: label + ' preview' }));
+      else if (st.id) { var im = h('img', { alt: label + ' preview' }); imgUrl(st.id).then(function (u) { im.src = u; }, function () {}); wrap.append(im); }
+      if (canChange) {
+        wrap.append(h('div', { class: 'imgpick-actions' },
+          h('button', { type: 'button', class: 'btn small', onclick: function () { input.click(); } }, has ? 'Replace image' : 'Choose image'),
+          has ? h('button', { type: 'button', class: 'btn small ghost danger', onclick: function () { if (st.preview) URL.revokeObjectURL(st.preview); st.file = null; st.preview = ''; st.id = ''; draw(); } }, 'Remove image') : null,
+          has ? null : h('span', { class: 'hint', style: 'margin:0' }, 'A screenshot or a photo of the page works. Up to 20 MB.')));
+      } else if (!has) {
+        wrap.append(h('p', { class: 'hint', style: 'margin:0' }, 'Image uploads are not available for you here.'));
+      }
+    }
+    input.addEventListener('change', function () {
+      var fl = input.files && input.files[0];
+      input.value = '';
+      if (!fl) return;
+      if (!/^image\//.test(fl.type)) { toast('Choose an image file.'); return; }
+      if (st.preview) URL.revokeObjectURL(st.preview);
+      st.file = fl; st.preview = URL.createObjectURL(fl);
+      draw();
+    });
+    draw();
+    return h('div', {}, wrap, input);
+  }
+  function field(label, id, control, hint) {
+    return h('div', { class: 'field' }, h('label', { class: 'lab', for: id }, label), control, hint ? h('p', { class: 'hint' }, hint) : null);
+  }
+  function openEditor(src, opts) {
+    opts = opts || {};
+    var isEdit = opts.isEdit != null ? !!opts.isEdit : !!(src && !opts.duplicate);
+    var d;
+    if (src) {
+      d = JSON.parse(JSON.stringify(src));
+      if (opts.duplicate) { delete d.id; delete d.origin; d.createdAt = 0; }
+    } else {
+      var t = opts.template || {};
+      d = {
+        subject: t.subject || f.subject || (questions.length ? sortWith(questions, 'newest')[0].subject : ''),
+        year: t.year || f.year || '12',
+        module: t.module || f.module || '',
+        iq: t.iq || f.iq || '',
+        outcomes: (t.outcomes || (f.outcome ? [f.outcome] : [])).slice(),
+        type: t.type || 'Short answer',
+        commandTerm: '', marks: 0, question: '',
+        criteria: [], options: [], answer: '',
+        sampleAnswer: '', source: ''
+      };
+    }
+    if (!Array.isArray(d.criteria)) d.criteria = [];
+    if (!Array.isArray(d.outcomes)) d.outcomes = [];
+    var qMode = opts.qMode || (d.questionImage ? 'image' : 'text');
+    var cMode = opts.cMode || (d.criteriaImage ? 'image' : 'table');
+    var qImg = { id: d.questionImage || '', file: null, preview: '' };
+    var cImg = { id: d.criteriaImage || '', file: null, preview: '' };
+    var origQImg = isEdit ? (src.questionImage || '') : '', origCImg = isEdit ? (src.criteriaImage || '') : '';
+    var rows = Array.isArray(opts.rows) ? opts.rows.map(function (r) { return { text: str(r && r.text) ? String(r.text) : '', range: str(r && r.range) }; })
+      : sortCrit(d.criteria.map(cleanCrit)).map(function (c) { return { text: c.text, range: c.marks ? critShort(c) : '' }; });
+    var optTexts = (Array.isArray(d.options) ? d.options : []).slice(0, 5).map(function (s) { return s == null ? '' : String(s); });
+    while (optTexts.length < 4) optTexts.push('');
+    var answer = /^[A-E]$/.test(str(d.answer).toUpperCase()) ? str(d.answer).toUpperCase() : '';
+    var canImg = canImages();
+
+    var subjects = Array.from(new Set(PRESET_SUBJECTS.concat(questions.map(function (q) { return q.subject; }).filter(Boolean)))).sort(cmpNat);
+    var sameSubject = questions.filter(function (q) { return !d.subject || eq(q.subject, d.subject); });
+    var modules = Array.from(new Set(sameSubject.map(function (q) { return q.module; }).filter(Boolean))).sort(cmpNat);
+    var iqs = Array.from(new Set(sameSubject.map(function (q) { return q.iq; }).filter(Boolean))).sort(cmpNat);
+    var outs = Array.from(new Set([].concat.apply([], sameSubject.map(function (q) { return q.outcomes; })))).sort(cmpNat);
+
+    var inQ = h('textarea', { id: 'ed-question', rows: 5, placeholder: 'Type or paste the question, including any stimulus text or data.', 'aria-label': 'Question text' });
+    inQ.value = d.question || '';
+    var inSubject = h('input', { id: 'ed-subject', list: 'dl-subject', autocomplete: 'off', placeholder: 'e.g. Physics' });
+    inSubject.value = d.subject || '';
+    var inYear = h('select', { id: 'ed-year' }, h('option', { value: '11' }, 'Year 11'), h('option', { value: '12' }, 'Year 12'));
+    inYear.value = d.year === '11' ? '11' : '12';
+    var inModule = h('input', { id: 'ed-module', list: 'dl-module', autocomplete: 'off', placeholder: 'e.g. 5' });
+    inModule.value = d.module || '';
+    var inIQ = h('input', { id: 'ed-iq', list: 'dl-iq', autocomplete: 'off', placeholder: 'e.g. 1' });
+    inIQ.value = d.iq || '';
+    var inType = h('select', { id: 'ed-type' }, TYPES.map(function (t) { return h('option', { value: t }, t); }));
+    inType.value = TYPES.indexOf(d.type) >= 0 ? d.type : 'Short answer';
+    var inCmd = h('input', { id: 'ed-cmd', list: 'dl-cmd', autocomplete: 'off', placeholder: 'e.g. Explain' });
+    inCmd.value = d.commandTerm || '';
+    var inMarks = h('input', { id: 'ed-marks', type: 'number', min: '1', max: '30', step: '1', inputmode: 'numeric' });
+    inMarks.value = d.marks ? d.marks : '';
+    var inSource = h('input', { id: 'ed-source', autocomplete: 'off', placeholder: 'e.g. 2023 HSC Q24, or Trial 2025' });
+    inSource.value = d.source || '';
+    var inLines = h('input', { id: 'ed-lines', type: 'number', min: '0', max: '99', step: '1', inputmode: 'numeric', placeholder: 'e.g. 8' });
+    inLines.value = d.answerLines || '';
+    var inSample = h('textarea', { id: 'ed-sample', rows: 4 });
+    inSample.value = d.sampleAnswer || '';
+
+    var chipsWrap = h('div', { class: 'chips' });
+    var inOut = h('input', { id: 'ed-outcome', list: 'dl-outcome', autocomplete: 'off', placeholder: 'Type an outcome code and press Enter' });
+    function renderChips() {
+      chipsWrap.replaceChildren.apply(chipsWrap, d.outcomes.map(function (o) {
+        return h('span', { class: 'chip' }, o, h('button', { type: 'button', class: 'x', 'aria-label': 'Remove ' + o, onclick: function () { d.outcomes = d.outcomes.filter(function (x) { return x !== o; }); renderChips(); } }, '×'));
+      }));
+    }
+    function addOutcome() {
+      inOut.value.split(/[,;\s]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean).forEach(function (p) { if (d.outcomes.indexOf(p) < 0) d.outcomes.push(p); });
+      inOut.value = '';
+      renderChips();
+    }
+    inOut.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addOutcome(); } });
+    inOut.addEventListener('blur', addOutcome);
+    renderChips();
+
+    /* multiple choice options */
+    var radioName = 'ed-ans-' + Math.random().toString(36).slice(2, 8);
+    var mcBox = h('div', { class: 'field' });
+    function drawMC() {
+      mcBox.hidden = inType.value !== MC;
+      if (mcBox.hidden) return;
+      var rowsEl = optTexts.map(function (t, i) {
+        var L = LETTERS[i];
+        var inp = h('input', { type: 'text', autocomplete: 'off', 'aria-label': 'Option ' + L, placeholder: 'Option ' + L });
+        inp.value = t;
+        inp.addEventListener('input', function () { optTexts[i] = inp.value; });
+        var rb = h('input', { type: 'radio', name: radioName, 'aria-label': 'Option ' + L + ' is the correct answer', checked: answer === L ? true : null });
+        rb.addEventListener('change', function () { if (rb.checked) answer = L; });
+        return h('div', { class: 'opt-row' }, h('span', { class: 'opt-l' }, L), inp, h('label', { class: 'check' }, rb, 'Correct'));
+      });
+      mcBox.replaceChildren(
+        h('span', { class: 'lab' }, 'Options and correct answer'),
+        h('div', { class: 'opt-edit' }, rowsEl),
+        h('div', { class: 'row-actions' },
+          optTexts.length < 5 ? h('button', { type: 'button', class: 'btn small', onclick: function () { optTexts.push(''); drawMC(); } }, 'Add option E') : null,
+          optTexts.length > 4 ? h('button', { type: 'button', class: 'btn small ghost', onclick: function () { optTexts.length = 4; if (answer === 'E') answer = ''; drawMC(); } }, 'Remove option E') : null),
+        h('p', { class: 'hint' }, 'If the options are already in the question text or image, leave these empty. You still need to tick the correct answer.'));
+    }
+    function syncType() {
+      var mc = inType.value === MC;
+      if (mc && !inMarks.value) { inMarks.value = '1'; onMarks(); }
+      inSample.placeholder = mc ? 'Optional. Why the answer is correct, for feedback.' : 'Optional. A model answer to share with students.';
+      sampleLab.textContent = mc ? 'Explanation' : 'Sample answer';
+      critLab.textContent = mc ? 'Marks and marking criteria (optional for multiple choice)' : 'Marking criteria';
+      drawMC();
+    }
+
+    /* criteria rows */
+    var critWrap = h('div', {});
+    function perMarkRows(N) { var r = []; for (var L = N; L >= 1; L--) r.push({ text: '', range: String(L) }); return r; }
+    function allEmpty() { return rows.every(function (r) { return !str(r.text); }); }
+    function renderCrit(focusLast) {
+      var N = Math.min(30, num(inMarks.value));
+      if (!rows.length && N && inType.value !== MC) rows = perMarkRows(N);
+      if (!rows.length) {
+        critWrap.replaceChildren(
+          h('p', { class: 'hint', style: 'margin:0' }, N ? 'No criteria rows yet.' : 'Enter the total marks above and a row appears for each mark.'),
+          N ? h('div', { class: 'row-actions' }, h('button', { type: 'button', class: 'btn small', onclick: function () { rows.push({ text: '', range: '' }); renderCrit(true); } }, 'Add a row')) : null);
+        return;
+      }
+      var body = h('tbody', {});
+      var lastTx = null;
+      rows.forEach(function (r, i) {
+        var tx = h('textarea', { rows: 2, 'aria-label': 'Criteria row ' + (i + 1), placeholder: 'What earns these marks' });
+        tx.value = r.text;
+        tx.addEventListener('input', function () { r.text = tx.value; });
+        var rg = h('input', { type: 'text', inputmode: 'text', autocomplete: 'off', 'aria-label': 'Marks for criteria row ' + (i + 1), placeholder: 'e.g. 7–9' });
+        rg.value = r.range;
+        function checkRange() { var p = parseRange(rg.value); rg.classList.toggle('bad', !!(str(rg.value) && (!p || (N && p.max > N)))); }
+        rg.addEventListener('input', function () { r.range = rg.value; checkRange(); });
+        rg.addEventListener('blur', function () { var p = parseRange(rg.value); if (p) { r.range = p.min < p.max ? p.min + '–' + p.max : String(p.max); rg.value = r.range; } checkRange(); });
+        checkRange();
+        var del = h('button', { type: 'button', 'aria-label': 'Remove criteria row ' + (i + 1), onclick: function () { rows.splice(i, 1); renderCrit(); } }, '×');
+        body.append(h('tr', {}, h('td', {}, tx), h('td', { class: 'mk' }, rg), h('td', { class: 'del' }, del)));
+        lastTx = tx;
+      });
+      critWrap.replaceChildren(
+        h('div', { class: 'table-wrap' }, h('table', { class: 'crit-edit' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Criteria'), h('th', { class: 'mk' }, 'Marks'), h('th', { class: 'del' }, h('span', { class: 'sr' }, 'Remove')))), body)),
+        h('div', { class: 'row-actions' },
+          h('button', { type: 'button', class: 'btn small', onclick: function () { rows.push({ text: '', range: '' }); renderCrit(true); } }, 'Add a row'),
+          N ? h('button', { type: 'button', class: 'btn small ghost', onclick: function () {
+            var keep = {}; rows.forEach(function (r) { var p = parseRange(r.range); if (p && p.min === p.max && str(r.text)) keep[p.max] = r.text; });
+            var bands = rows.filter(function (r) { var p = parseRange(r.range); return str(r.text) && !(p && p.min === p.max); });
+            rows = perMarkRows(N).map(function (r) { return { text: keep[Number(r.range)] || '', range: r.range }; }).concat(bands);
+            renderCrit();
+          } }, 'One row per mark') : null));
+      if (focusLast && lastTx) lastTx.focus();
+    }
+    function onMarks() { if (allEmpty()) rows = []; renderCrit(); }
+    inMarks.addEventListener('input', onMarks);
+
+    var qPicker = imagePicker(qImg, 'Question image', canImg);
+    var cPicker = imagePicker(cImg, 'Marking criteria image', canImg);
+    var qBox = h('div', {});
+    var cBox = h('div', {});
+    function drawQ() {
+      qBox.replaceChildren();
+      if (canImg || qMode === 'image') qBox.append(segmented([['text', 'Type it'], ['image', 'Upload an image']], qMode, function (m) { qMode = m; drawQ(); }));
+      qBox.append(qMode === 'image' ? qPicker : inQ);
+    }
+    function drawC() {
+      cBox.replaceChildren();
+      if (canImg || cMode === 'image') cBox.append(segmented([['table', 'Type it in a table'], ['image', 'Upload an image']], cMode, function (m) { cMode = m; drawC(); }));
+      if (cMode === 'image') cBox.append(cPicker, h('p', { class: 'hint' }, 'Upload an image of the marking criteria. The total marks above still apply.'));
+      else cBox.append(critWrap, h('p', { class: 'hint' }, 'Give each row a mark, like 3, or a band, like 7–9. Rows with no criteria text are left out.'));
+    }
+
+    var sampleLab = h('label', { class: 'lab', for: 'ed-sample' }, 'Sample answer');
+    var critLab = h('span', { class: 'lab' }, 'Marking criteria');
+    inType.addEventListener('change', function () { syncType(); renderCrit(); });
+
+    function snapshotState() {
+      return { qMode: qMode, cMode: cMode, question: inQ.value, subject: inSubject.value, year: inYear.value, module: inModule.value, iq: inIQ.value,
+        outcomes: d.outcomes.slice(), pendingOutcome: inOut.value, type: inType.value, commandTerm: inCmd.value, marks: inMarks.value, source: inSource.value,
+        lines: inLines.value, sample: inSample.value, rows: rows, options: optTexts, answer: answer, qImg: [qImg.id, !!qImg.file], cImg: [cImg.id, !!cImg.file] };
+    }
+    function buildObj() {
+      return {
+        id: isEdit ? d.id : '', createdAt: isEdit ? d.createdAt : 0, origin: isEdit ? d.origin : undefined,
+        subject: inSubject.value, year: inYear.value, module: inModule.value, iq: inIQ.value,
+        outcomes: d.outcomes.slice(), type: inType.value, commandTerm: inCmd.value, marks: num(inMarks.value),
+        question: inQ.value, answerLines: num(inLines.value), questionImage: qMode === 'image' ? qImg.id : '', criteriaImage: cMode === 'image' ? cImg.id : '',
+        options: inType.value === MC ? optTexts.slice() : [], answer: inType.value === MC ? answer : '',
+        criteria: [], sampleAnswer: inSample.value, source: inSource.value
+      };
+    }
+
+    var err = h('p', { class: 'form-err', role: 'alert' });
+    var btnSave = h('button', { type: 'submit', class: 'btn primary' }, 'Save question');
+    var btnAgain = isEdit ? null : h('button', { type: 'button', class: 'btn' }, 'Save and add another');
+    var btnCancel = h('button', { type: 'button', class: 'btn ghost', onclick: function () { closeOverlay(false); } }, 'Cancel');
+
+    function fail(msg, el) { err.textContent = msg; if (el) el.focus(); }
+    async function uploadPicker(st, list) {
+      if (!st.file) return st.id;
+      var id = await storeImage(await prepareImage(st.file));
+      sessionUploads.add(id); list.push(id);
+      return id;
+    }
+    async function submit(again) {
+      addOutcome();
+      err.textContent = '';
+      var mc = inType.value === MC;
+      var question = qMode === 'text' ? inQ.value.trim() : '';
+      if (qMode === 'text' && !question) return fail('Enter the question text.', inQ);
+      if (qMode === 'image' && !(qImg.file || qImg.id)) return fail('Choose an image of the question, or switch to typing it.');
+      if (!inSubject.value.trim()) return fail('Enter a subject.', inSubject);
+      var marks = num(inMarks.value);
+      if (!marks) return fail('Enter how many marks the question is worth.', inMarks);
+      if (marks > 30) return fail('Total marks can be up to 30.', inMarks);
+      if (mc && !answer) return fail('Tick the correct answer for this multiple choice question.', mcBox.querySelector('input[type="radio"]'));
+      var crit = [];
+      if (cMode === 'table') {
+        for (var i = 0; i < rows.length; i++) {
+          if (!str(rows[i].text)) continue;
+          var p = parseRange(rows[i].range);
+          if (!p) return fail('Give every criteria row its marks, such as 3 or 7–9.', critWrap.querySelectorAll('td.mk input')[i]);
+          if (p.max > marks) return fail('A criteria row is worth more than the ' + plural(marks, 'mark') + ' the question is worth.', critWrap.querySelectorAll('td.mk input')[i]);
+          crit.push({ text: rows[i].text, marks: p.max, min: p.min < p.max ? p.min : 0 });
+        }
+      } else if (!(cImg.file || cImg.id)) return fail('Choose an image of the marking criteria, or switch to the table.');
+      var obj = buildObj();
+      obj.id = isEdit ? d.id : newId();
+      obj.question = question;
+      obj.marks = marks;
+      obj.criteria = crit;
+      btnSave.disabled = true; if (btnAgain) btnAgain.disabled = true;
+      var uploaded = [];
+      try {
+        if (qMode === 'image') obj.questionImage = await uploadPicker(qImg, uploaded);
+        if (cMode === 'image') obj.criteriaImage = await uploadPicker(cImg, uploaded);
+        await saveQuestion(obj);
+      } catch (e) {
+        for (var k = 0; k < uploaded.length; k++) { try { await removeImage(uploaded[k]); } catch (e2) { /* the clean-up button catches it */ } sessionUploads.delete(uploaded[k]); }
+        if (uploaded.length) refreshUsage();
+        btnSave.disabled = false; if (btnAgain) btnAgain.disabled = false;
+        return fail(errText(e));
+      }
+      uploaded.forEach(function (id) { sessionUploads.delete(id); });
+      if (uploaded.length) refreshUsage();
+      if (origQImg && origQImg !== obj.questionImage) releaseAsset(origQImg, obj.id);
+      if (origCImg && origCImg !== obj.criteriaImage) releaseAsset(origCImg, obj.id);
+      closeOverlay(true);
+      toast(isEdit ? 'Changes saved' : 'Question saved');
+      if (again) openEditor(null, { template: { subject: obj.subject, year: obj.year, module: normModule(obj.module), iq: normIQ(obj.iq), outcomes: obj.outcomes, type: obj.type } });
+    }
+    if (btnAgain) btnAgain.addEventListener('click', function () { submit(true); });
+
+    var form = h('form', { class: 'form', novalidate: true, onsubmit: function (e) { e.preventDefault(); submit(false); } },
+      h('div', { class: 'field' }, h('span', { class: 'lab' }, 'Question'), qBox),
+      h('div', { class: 'grid2' },
+        field('Subject', 'ed-subject', inSubject),
+        field('Year', 'ed-year', inYear),
+        field('Module', 'ed-module', inModule, 'Just the number or letter.'),
+        field('Inquiry question', 'ed-iq', inIQ, 'For IQ1, enter 1.')),
+      h('div', { class: 'field' },
+        h('label', { class: 'lab', for: 'ed-outcome' }, 'Outcomes'), chipsWrap, inOut,
+        h('p', { class: 'hint' }, 'Add as many as apply. Codes are saved in capitals.')),
+      h('div', { class: 'grid2' },
+        field('Question type', 'ed-type', inType),
+        field('Command term', 'ed-cmd', inCmd),
+        field('Answer lines', 'ed-lines', inLines, 'Lines of writing space for the student.'),
+        field('Source', 'ed-source', inSource)),
+      mcBox,
+      h('div', { class: 'field' },
+        critLab,
+        h('div', { class: 'marks-pick' }, h('label', { for: 'ed-marks' }, 'This question is worth'), inMarks, h('span', {}, 'marks')),
+        cBox),
+      h('div', { class: 'field' }, sampleLab, inSample),
+      err,
+      h('div', { class: 'form-foot' }, btnCancel, btnAgain, btnSave),
+      h('datalist', { id: 'dl-subject' }, subjects.map(function (s) { return h('option', { value: s }); })),
+      h('datalist', { id: 'dl-module' }, modules.map(function (s) { return h('option', { value: s }); })),
+      h('datalist', { id: 'dl-iq' }, iqs.map(function (s) { return h('option', { value: s }); })),
+      h('datalist', { id: 'dl-outcome' }, outs.map(function (s) { return h('option', { value: s }); })),
+      h('datalist', { id: 'dl-cmd' }, COMMAND_TERMS.map(function (s) { return h('option', { value: s }); })));
+
+    drawQ(); drawC(); renderCrit(); syncType();
+    var initial = opts.restored ? '' : JSON.stringify(snapshotState());
+    var guard = function () { return JSON.stringify(snapshotState()) !== initial; };
+    openOverlay(isEdit ? 'Edit question' : (opts.duplicate ? 'Duplicate question' : 'Add question'), form, null, guard);
+    editorDraft = function () {
+      var o = buildObj();
+      return { isEdit: isEdit, qMode: qMode, cMode: cMode, rows: rows, data: Object.assign(o, { id: d.id, createdAt: d.createdAt || 0 }) };
+    };
+    if (opts.restored) toast('Your unsaved question was brought back after the page reloaded.');
+    if (qMode === 'text') inQ.focus();
+  }
+
+  /* ---------- copy, export, import ---------- */
+  function buildText(items, withCrit) {
+    return items.map(function (q, i) {
+      var tags = [q.subject, q.year && 'Year ' + q.year, q.module && 'Module ' + q.module, q.iq && 'IQ' + q.iq].concat(q.outcomes).filter(Boolean).join(' | ');
+      var n = totalMarks(q);
+      var s = 'Question ' + (i + 1) + ' (' + plural(n, 'mark') + (q.answerLines && !isMC(q) ? ', ' + plural(q.answerLines, 'answer line') : '') + ')\n[' + tags + ']\n' + (q.question || '[Question is in an image]');
+      if (isMC(q) && hasOptionText(q)) s += '\n' + q.options.map(function (t, k) { return LETTERS[k] + '. ' + t; }).join('\n');
+      if (withCrit) {
+        if (isMC(q) && q.answer) s += '\n\nAnswer: ' + q.answer;
+        if (q.criteriaImage && !q.criteria.length) s += '\n\nMarking criteria\n[Marking criteria are in an image]';
+        if (q.criteria.length) s += '\n\nMarking criteria\n' + sortCrit(q.criteria).map(function (c) { return critLabel(c) + ': ' + c.text; }).join('\n');
+        if (q.sampleAnswer) s += '\n\n' + (isMC(q) ? 'Explanation' : 'Sample answer') + '\n' + q.sampleAnswer;
+      }
+      return s;
+    }).join('\n\n------------------------------\n\n');
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+    var ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;left:-9999px;top:0' });
+    ta.value = text; document.body.append(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+  async function doCopy(withCrit) {
+    var items = sorted(questions.filter(function (q) { return selected.has(q.id); }));
+    if (!items.length) return;
+    var text = buildText(items, withCrit);
+    if (await copyText(text)) { toast('Copied ' + plural(items.length, 'question')); return; }
+    var box = h('textarea', { class: 'copybox', readonly: true, 'aria-label': 'Text to copy' });
+    box.value = text;
+    openOverlay('Copy this text', h('div', { class: 'form' }, h('p', { class: 'hint', style: 'margin:0' }, 'Copying is blocked here. Select the text below and copy it yourself.'), box));
+    box.focus(); box.select();
+  }
+  var exporting = false;
+  async function doExport(btn) {
+    if (!loaded || exporting || !isAdmin()) return;
+    exporting = true; if (btn) btn.disabled = true;
+    try {
+      var keep = [];
+      all.forEach(function (q) { if (!q.purged && !q.deleted) keep.push(q); });
+      var ids = new Set();
+      keep.forEach(function (q) { if (q.questionImage) ids.add(q.questionImage); if (q.criteriaImage) ids.add(q.criteriaImage); });
+      toast('Preparing the backup' + (ids.size ? ' with ' + plural(ids.size, 'image') : '') + '…');
+      var images = {}, missing = 0;
+      for (var id of ids) { try { images[id] = await imgUrl(id); } catch (e) { missing++; } }
+      await loadQuizzes();
+      var ms = await withTimeout(fdb.collection('members').get());
+      var data = JSON.stringify({
+        app: 'hsc-question-bank', version: 3, exported: new Date().toISOString(),
+        questions: keep.map(function (q) { var o = clean(q); o.id = q.id; o.createdAt = q.createdAt; o.updatedAt = q.updatedAt; return o; }),
+        quizzes: quizzes.map(function (z) { return { id: z.id, origin: z.origin || undefined, title: z.title, criteria: z.criteria, samples: z.samples, sections: z.sections, createdAt: z.createdAt, updatedAt: z.updatedAt }; }),
+        members: ms.docs.map(function (d) { return { email: d.id, role: d.data().role }; }),
+        images: images
+      });
+      await saveFile('hsc-question-bank-backup-' + localDate() + '.json', data, 'application/json');
+      backupInfo = { at: Date.now(), by: me.email };
+      fdb.collection('meta').doc('backup').set(backupInfo).catch(function () {});
+      renderBanner();
+      toast(missing ? 'Backup saved, but ' + plural(missing, 'image') + ' could not be included.' : 'Backup saved with ' + plural(keep.length, 'question') + (ids.size ? ' and ' + plural(ids.size, 'image') : '') + '.');
+    } catch (e) {
+      toast('The backup did not finish. ' + errText(e));
+    } finally { exporting = false; if (btn) btn.disabled = false; }
+  }
+  async function doImport(file) {
+    if (!file || !isAdmin()) return;
+    if (!loaded) { toast('Wait for the bank to load, then import.'); return; }
+    try {
+      var j = JSON.parse(await file.text());
+      var arr = Array.isArray(j) ? j : (j && Array.isArray(j.questions) ? j.questions : null);
+      if (!arr) throw new Error('This file does not look like a question bank backup.');
+      var imgs = (j && j.images && typeof j.images === 'object') ? j.images : {};
+      var known = new Map(), gone = new Map();
+      all.forEach(function (q) {
+        if (q.purged) return;
+        var m = q.deleted ? gone : known;
+        m.set('id:' + q.id, q.id);
+        if (q.origin) m.set('id:' + q.origin, q.id);
+        var fp = fingerprint(q); if (fp) m.set('fp:' + fp, q.id);
+      });
+      var imgMap = {}, idMap = {}, added = 0, dup = 0, back = 0, missingImg = 0, now = Date.now();
+      async function importImage(oldId) {
+        if (oldId in imgMap) return imgMap[oldId];
+        var nid = '';
+        var data = imgs[oldId];
+        if (typeof data === 'string' && /^data:image\//.test(data)) {
+          try { var b = dataURLToBlob(data); if (b) nid = await storeImage(b); } catch (e) { nid = ''; }
+        }
+        if (!nid) { try { var s = await fdb.collection('images').doc(oldId).get(); if (s.exists) nid = oldId; } catch (e) { nid = ''; } }
+        imgMap[oldId] = nid;
+        return nid;
+      }
+      if (arr.length) toast('Importing ' + plural(arr.length, 'question') + '…');
+      for (var i = 0; i < arr.length; i++) {
+        var raw = arr[i] || {};
+        var c = clean(raw);
+        if (!c.question && !c.questionImage) continue;
+        if (!c.marks) c.marks = critMax(c);
+        var oldId = str(raw.id);
+        var origin = c.origin || oldId;
+        var fp = fingerprint(c);
+        var hit = (origin && known.get('id:' + origin)) || (fp && known.get('fp:' + fp));
+        if (hit) { dup++; if (oldId) idMap[oldId] = hit; continue; }
+        var del = (origin && gone.get('id:' + origin)) || (fp && gone.get('fp:' + fp));
+        if (del) {
+          await restoreQuestion(del); back++;
+          if (oldId) idMap[oldId] = del;
+          known.set('id:' + origin, del); gone.delete('id:' + origin); if (fp) gone.delete('fp:' + fp);
+          continue;
+        }
+        var fields = ['questionImage', 'criteriaImage'];
+        for (var k = 0; k < fields.length; k++) {
+          var fk = fields[k];
+          if (!c[fk]) continue;
+          var nid = await importImage(c[fk]);
+          if (nid) c[fk] = nid; else { delete c[fk]; missingImg++; }
+        }
+        if (!c.question && !c.questionImage) c.question = '[The question image was not in the backup file]';
+        c.id = newId();
+        if (origin) c.origin = origin;
+        c.createdAt = Number(raw.createdAt) || (now - i);
+        await saveQuestion(c);
+        if (oldId) idMap[oldId] = c.id;
+        if (origin) known.set('id:' + origin, c.id);
+        if (fp) known.set('fp:' + fp, c.id);
+        added++;
+      }
+      var qzAdded = 0;
+      if (j && Array.isArray(j.quizzes) && j.quizzes.length) {
+        await loadQuizzes();
+        for (var z = 0; z < j.quizzes.length; z++) {
+          var sq = hydrateQuiz('', j.quizzes[z]);
+          var qo = sq.origin || str(j.quizzes[z] && j.quizzes[z].id);
+          if (qo && quizzes.some(function (x) { return x.id === qo || x.origin === qo; })) continue;
+          var secs = sq.sections.map(function (s) { return { name: s.name, ids: s.ids.map(function (x) { return idMap[x]; }).filter(Boolean) }; }).filter(function (s) { return s.ids.length; });
+          if (!secs.length) continue;
+          await storeQuiz(null, { title: sq.title, origin: qo || undefined, criteria: sq.criteria, samples: sq.samples, sections: secs, createdAt: sq.createdAt || now });
+          qzAdded++;
+        }
+      }
+      var memAdded = 0;
+      if (j && Array.isArray(j.members) && j.members.length) {
+        var ms = await withTimeout(fdb.collection('members').get());
+        var have = new Set(ms.docs.map(function (d) { return d.id; }));
+        for (var m = 0; m < j.members.length; m++) {
+          var em = str(j.members[m] && j.members[m].email).toLowerCase(), rl = str(j.members[m] && j.members[m].role);
+          if (!emailOk(em) || ROLES.indexOf(rl) < 0 || have.has(em) || em === OWNER) continue;
+          await withTimeout(fdb.collection('members').doc(em).set({ role: rl, by: me.email, at: Date.now() }));
+          memAdded++;
+        }
+      }
+      var msg = [added ? 'Imported ' + plural(added, 'question') : 'No new questions to import'];
+      if (back) msg.push('brought back ' + back + ' from Recently deleted');
+      if (dup) msg.push('skipped ' + dup + ' already in the bank');
+      if (qzAdded) msg.push('added ' + qzAdded + ' saved quiz' + (qzAdded === 1 ? '' : 'zes'));
+      if (memAdded) msg.push('added ' + plural(memAdded, 'member'));
+      if (missingImg) msg.push(plural(missingImg, 'image') + ' missing from the file');
+      toast(msg.join(', ') + '.');
+    } catch (e) {
+      toast(e instanceof SyntaxError ? 'That file is not valid JSON.' : errText(e));
+    }
+  }
+
+  /* ---------- recently deleted ---------- */
+  function deletedList() {
+    var out = [];
+    all.forEach(function (q) { if (q.deleted && !q.purged) out.push(q); });
+    return out.sort(function (a, b) { return (b.deletedAt || 0) - (a.deletedAt || 0); });
+  }
+  function showDeleted() {
+    if (!canEdit()) return;
+    var host = h('div', {});
+    var armedId = null;
+    function draw() {
+      var list = deletedList();
+      if (!list.length) { host.replaceChildren(h('div', { class: 'empty' }, h('p', { class: 'empty-title' }, 'Nothing here'), h('p', {}, 'Deleted questions stay here for ' + PURGE_DAYS + ' days so they can be brought back.'))); return; }
+      host.replaceChildren(
+        h('p', { class: 'hint', style: 'margin:0 0 12px' }, 'Deleted questions stay here for ' + PURGE_DAYS + ' days, then are removed for good.' + (isAdmin() ? '' : ' Only an admin can remove them sooner.')),
+        h('ul', { class: 'saved' }, list.map(function (q) {
+          var armed = armedId === q.id;
+          var text = q.question ? (q.question.length > 140 ? q.question.slice(0, 140) + '…' : q.question) : '[Question in an image]';
+          var tags = [q.subject, q.module && 'Module ' + q.module, q.iq && 'IQ' + q.iq, plural(totalMarks(q), 'mark')].filter(Boolean).join(' · ');
+          var left = q.deletedAt ? Math.max(0, Math.ceil((q.deletedAt + PURGE_DAYS * 86400000 - Date.now()) / 86400000)) : PURGE_DAYS;
+          return h('li', {},
+            h('div', { class: 's-main' }, h('p', { class: 's-title' }, text), h('p', { class: 's-meta' }, tags + ' · deleted ' + (q.deletedAt ? fmtDate(q.deletedAt) : '') + (q.deletedBy ? ' by ' + q.deletedBy : '') + ' · ' + plural(left, 'day') + ' left')),
+            h('button', { type: 'button', class: 'btn small primary', onclick: function (e) {
+              e.currentTarget.disabled = true;
+              restoreQuestion(q.id).then(function () { toast('Question restored'); draw(); }, function (ex) { toast(errText(ex)); draw(); });
+            } }, 'Restore'),
+            isAdmin() ? h('button', { type: 'button', class: 'btn small ghost danger' + (armed ? ' armed' : ''), onclick: function () {
+              if (!armed) { armedId = q.id; draw(); setTimeout(function () { if (armedId === q.id) { armedId = null; draw(); } }, 4000); return; }
+              armedId = null;
+              purgeQuestion(q.id).then(function () { toast('Removed for good'); draw(); }, function (ex) { toast(errText(ex)); draw(); });
+            } }, armed ? 'Confirm: remove for good' : 'Remove for good') : null);
+        })));
+    }
+    openOverlay('Recently deleted', host, 'wide');
+    draw();
+  }
+
+  /* ---------- admin ---------- */
+  function parseEmails(text) {
+    var found = (String(text).match(/[^\s,;<>"'()]+@[^\s,;<>"'()]+/g) || []).map(function (s) { return s.toLowerCase().replace(/[.]+$/, ''); });
+    return Array.from(new Set(found));
+  }
+  function showAdmin() {
+    if (!isAdmin()) return;
+    var host = h('div', { class: 'form' }, h('p', { class: 'muted' }, 'Loading…'));
+    var members = [], requests = [], armed = null;
+    async function load() {
+      try {
+        var r = await Promise.all([withTimeout(fdb.collection('members').get()), withTimeout(fdb.collection('requests').get())]);
+        members = r[0].docs.map(function (d) { return { email: d.id, role: d.data().role }; }).filter(function (m) { return m.email !== OWNER; }).sort(function (a, b) { return cmpNat(a.email, b.email); });
+        requests = r[1].docs.map(function (d) { return { email: d.id }; }).sort(function (a, b) { return cmpNat(a.email, b.email); });
+        requestCount = requests.length; renderBanner();
+        draw();
+      } catch (e) { host.replaceChildren(h('p', { class: 'form-err' }, errText(e))); }
+    }
+    function roleSelect(cur, onchange, label) {
+      var s = h('select', { 'aria-label': label }, ROLES.map(function (r) { return h('option', { value: r }, ROLE_LABEL[r]); }));
+      s.value = cur;
+      if (onchange) s.addEventListener('change', function () { onchange(s.value); });
+      return s;
+    }
+    async function act(fn, ok) {
+      try { await fn(); if (ok) toast(ok); } catch (e) { toast(errText(e)); }
+      load();
+    }
+    function draw() {
+      var reqBlock = h('fieldset', { class: 'qz-set' }, h('legend', {}, 'Access requests (' + requests.length + ')'),
+        requests.length ? h('ul', { class: 'saved' }, requests.map(function (rq) {
+          var sel = roleSelect('editor', null, 'Role for ' + rq.email);
+          return h('li', {},
+            h('div', { class: 's-main' }, h('p', { class: 's-title' }, rq.email)),
+            sel,
+            h('button', { type: 'button', class: 'btn small primary', onclick: function () {
+              act(function () {
+                var b = fdb.batch();
+                b.set(fdb.collection('members').doc(rq.email), { role: sel.value, by: me.email, at: Date.now() });
+                b.delete(fdb.collection('requests').doc(rq.email));
+                return withTimeout(b.commit());
+              }, rq.email + ' approved');
+            } }, 'Approve'),
+            h('button', { type: 'button', class: 'btn small ghost danger', onclick: function () {
+              act(function () { return withTimeout(fdb.collection('requests').doc(rq.email).delete()); }, 'Request removed');
+            } }, 'Reject'));
+        })) : h('p', { class: 'hint', style: 'margin:0' }, 'No one is waiting for access.'));
+
+      var memBlock = h('fieldset', { class: 'qz-set' }, h('legend', {}, 'Members (' + (members.length + 1) + ')'),
+        h('ul', { class: 'saved' },
+          h('li', {}, h('div', { class: 's-main' }, h('p', { class: 's-title' }, OWNER), h('p', { class: 's-meta' }, 'Owner. Always an admin.'))),
+          members.map(function (m) {
+            var isArmed = armed === m.email;
+            return h('li', {},
+              h('div', { class: 's-main' }, h('p', { class: 's-title' }, m.email + (m.email === me.email ? ' (you)' : ''))),
+              roleSelect(ROLES.indexOf(m.role) >= 0 ? m.role : 'viewer', function (v) {
+                act(function () { return withTimeout(fdb.collection('members').doc(m.email).set({ role: v, by: me.email, at: Date.now() })); }, m.email + ' is now ' + ROLE_LABEL[v].toLowerCase());
+              }, 'Role for ' + m.email),
+              h('button', { type: 'button', class: 'btn small ghost danger' + (isArmed ? ' armed' : ''), onclick: function () {
+                if (!isArmed) { armed = m.email; draw(); setTimeout(function () { if (armed === m.email) { armed = null; draw(); } }, 4000); return; }
+                armed = null;
+                act(function () { return withTimeout(fdb.collection('members').doc(m.email).delete()); }, m.email + ' removed');
+              } }, isArmed ? 'Confirm remove' : 'Remove'));
+          })),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Viewers can browse and build quizzes. Editors can also add, change and delete questions and save quizzes. Admins can also manage members and backups.'));
+
+      var ta = h('textarea', { id: 'adm-emails', rows: 4, placeholder: 'Paste department emails, one per line or separated by commas' });
+      var addRole = roleSelect('editor', null, 'Role for the new members');
+      var addErr = h('p', { class: 'hint' });
+      var addBlock = h('fieldset', { class: 'qz-set' }, h('legend', {}, 'Add members'),
+        field('Emails', 'adm-emails', ta),
+        h('div', { class: 'qz-bar-row' }, h('span', { class: 'muted' }, 'Add as'), addRole,
+          h('button', { type: 'button', class: 'btn small primary', onclick: function () {
+            var list = parseEmails(ta.value);
+            var bad = list.filter(function (e) { return !emailOk(e); });
+            var have = new Set(members.map(function (m) { return m.email; }).concat([OWNER]));
+            var good = list.filter(function (e) { return emailOk(e) && !have.has(e); });
+            addErr.classList.toggle('warn', !!bad.length);
+            addErr.textContent = bad.length ? 'Skipped ' + plural(bad.length, 'address') .replace('addresss', 'addresses') + ' not ending in @' + DOMAIN + ': ' + bad.join(', ') : '';
+            if (!good.length) { if (!bad.length) addErr.textContent = list.length ? 'Everyone in that list is already a member.' : 'Paste at least one email first.'; return; }
+            act(async function () {
+              for (var i = 0; i < good.length; i += 400) {
+                var b = fdb.batch();
+                good.slice(i, i + 400).forEach(function (e) { b.set(fdb.collection('members').doc(e), { role: addRole.value, by: me.email, at: Date.now() }); });
+                await withTimeout(b.commit());
+              }
+            }, 'Added ' + plural(good.length, 'member'));
+          } }, 'Add')),
+        addErr);
+
+      var fileIn = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+      fileIn.addEventListener('change', function () { var fl = fileIn.files && fileIn.files[0]; fileIn.value = ''; doImport(fl); });
+      var last = backupInfo && backupInfo.at ? 'Last backup: ' + fmtDate(backupInfo.at) + (backupInfo.by ? ' by ' + backupInfo.by : '') + '.' : 'No backup has been downloaded yet.';
+      var bkBlock = h('fieldset', { class: 'qz-set' }, h('legend', {}, 'Backups'),
+        h('p', { style: 'margin:0' }, last + ' A backup is a file with every question, image, saved quiz and member. Keep it somewhere safe, such as your OneDrive.'),
+        h('div', { class: 'qz-bar-row' },
+          h('button', { type: 'button', class: 'btn small primary', onclick: function (e) { doExport(e.currentTarget); } }, 'Download a backup'),
+          h('button', { type: 'button', class: 'btn small', onclick: function () { fileIn.click(); } }, 'Import a file'), fileIn),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Importing adds questions that are not already in the bank, brings back any in Recently deleted, and skips the rest.'));
+      host.replaceChildren(reqBlock, memBlock, addBlock, bkBlock);
+    }
+    openOverlay('Admin', host, 'wide');
+    load();
+  }
+
+  /* ---------- coverage ---------- */
+  function showCoverage() {
+    if (!loaded) return;
+    if (!questions.length) { toast('Add some questions first.'); return; }
+    var subs = tally(questions, function (q) { return q.subject; }).sort(function (a, b) { return b.count - a.count; });
+    var st = { subject: f.subject || (subs.length ? subs[0].value : ''), year: f.year || '' };
+    var selS = h('select', { id: 'cov-subject' }, subs.slice().sort(function (a, b) { return cmpNat(a.value, b.value); }).map(function (s) { return h('option', { value: s.value }, s.value + ' (' + s.count + ')'); }));
+    selS.value = st.subject;
+    var selY = h('select', { id: 'cov-year' }, h('option', { value: '' }, 'Both years'), h('option', { value: '11' }, 'Year 11'), h('option', { value: '12' }, 'Year 12'));
+    selY.value = st.year;
+    var host = h('div', { class: 'form' });
+    function cellBtn(n, marks, filt, label) {
+      return h('button', { type: 'button', class: 'cell', 'aria-label': label + ': ' + plural(n, 'question') + ', ' + plural(marks, 'mark') + '. Show them.', onclick: function () { applyFilter(filt); } },
+        h('b', {}, String(n)), h('small', {}, plural(marks, 'mark')));
+    }
+    function draw() {
+      var pool = questions.filter(function (q) { return (!st.subject || eq(q.subject, st.subject)) && (!st.year || q.year === st.year); });
+      if (!pool.length) { host.replaceChildren(h('p', { class: 'muted', style: 'margin:0' }, 'No questions for this subject and year yet.')); return; }
+      var mods = Array.from(new Set(pool.map(function (q) { return q.module; }))).sort(function (a, b) { return a === '' ? 1 : b === '' ? -1 : cmpNat(a, b); });
+      var iqsAll = Array.from(new Set(pool.map(function (q) { return q.iq; }))).sort(function (a, b) { return a === '' ? 1 : b === '' ? -1 : cmpNat(a, b); });
+      var cells = new Map(), maxN = 1;
+      pool.forEach(function (q) {
+        var k = q.module + '\u0001' + q.iq, e = cells.get(k) || { n: 0, m: 0 };
+        e.n++; e.m += totalMarks(q); cells.set(k, e); maxN = Math.max(maxN, e.n);
+      });
+      var base = { subject: st.subject, year: st.year };
+      var head = h('tr', {}, h('th', { class: 'rowh', scope: 'col' }, 'Module'), iqsAll.map(function (iq) { return h('th', { scope: 'col' }, iq ? 'IQ' + iq : 'No IQ'); }), h('th', { scope: 'col' }, 'Total'));
+      var bodyRows = mods.map(function (mod) {
+        var tn = 0, tm = 0;
+        var tds = iqsAll.map(function (iq) {
+          var e = cells.get(mod + '\u0001' + iq);
+          if (!e) return h('td', {}, h('span', { class: 'none', 'aria-label': 'None' }, '–'));
+          tn += e.n; tm += e.m;
+          var td = h('td', {}, mod && iq ? cellBtn(e.n, e.m, Object.assign({}, base, { module: mod, iq: iq }), 'Module ' + mod + ' IQ' + iq) : h('span', { class: 'none' }, String(e.n)));
+          td.style.background = 'color-mix(in srgb, var(--accent) ' + Math.round(8 + 42 * e.n / maxN) + '%, var(--surface))';
+          return td;
+        });
+        return h('tr', {}, h('th', { class: 'rowh', scope: 'row' }, mod ? 'Module ' + mod : 'No module'), tds,
+          h('td', { class: 'tot' }, mod ? cellBtn(tn, tm, Object.assign({}, base, { module: mod }), 'Module ' + mod) : h('span', { class: 'none' }, String(tn))));
+      });
+      var outT = tally(pool, function (q) { return q.outcomes; });
+      var maxO = outT.reduce(function (a, o) { return Math.max(a, o.count); }, 1);
+      var untagged = pool.filter(function (q) { return !q.outcomes.length; }).length;
+      host.replaceChildren(
+        h('div', {}, h('p', { class: 'cov-sub' }, 'Questions by module and inquiry question'),
+          h('div', { class: 'table-wrap' }, h('table', { class: 'cov' }, h('thead', {}, head), h('tbody', {}, bodyRows))),
+          h('p', { class: 'hint' }, 'Darker cells have more questions. Select a cell to show those questions.')),
+        h('div', {}, h('p', { class: 'cov-sub' }, 'Questions by outcome'),
+          outT.length ? h('div', { class: 'outs' }, outT.map(function (o) {
+            var bar = h('span', {}); bar.style.width = Math.max(4, Math.round(100 * o.count / maxO)) + '%';
+            return h('button', { type: 'button', class: 'out-row' + (o.count <= 1 ? ' thin' : ''), onclick: function () { applyFilter(Object.assign({}, base, { outcome: o.value })); } },
+              h('span', { class: 'code' }, o.value), h('span', { class: 'bar' }, bar), h('span', { class: 'n' }, String(o.count)));
+          })) : h('p', { class: 'muted', style: 'margin:0' }, 'No outcomes tagged yet.'),
+          h('p', { class: 'hint' }, (outT.some(function (o) { return o.count <= 1; }) ? 'Red bars have only one question. ' : '') + (untagged ? plural(untagged, 'question') + ' here ' + (untagged === 1 ? 'has' : 'have') + ' no outcome tags.' : ''))));
+    }
+    selS.addEventListener('change', function () { st.subject = selS.value; draw(); });
+    selY.addEventListener('change', function () { st.year = selY.value; draw(); });
+    openOverlay('Coverage', h('div', { class: 'form' }, h('div', { class: 'grid2' }, field('Subject', 'cov-subject', selS), field('Year', 'cov-year', selY)), host), 'wide');
+    draw();
+  }
+
+  /* ---------- quiz ---------- */
+  var quizCfg = null;
+  var SA_DEFAULT = ['Short answer', 'Calculation', 'Data analysis'];
+  var SA_CHOICES = ['Short answer', 'Calculation', 'Data analysis', 'Practical investigation', 'Extended response', 'Other'];
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function saOf(pool, cfg) { return pool.filter(function (q) { return !isMC(q) && cfg.saTypes.some(function (t) { return eq(q.type, t); }); }); }
+  function sumMarks(list) { return list.reduce(function (a, q) { return a + totalMarks(q); }, 0); }
+  function linesFor(q) { return isMC(q) ? 0 : Math.min(99, q.answerLines || totalMarks(q) * 2); }
+  function toggleIn(arr, v, on) {
+    for (var i = arr.length - 1; i >= 0; i--) if (eq(arr[i], v)) arr.splice(i, 1);
+    if (on) arr.push(v);
+  }
+  function check(label, checked, onchange) {
+    var cb = h('input', { type: 'checkbox', checked: checked ? true : null });
+    cb.addEventListener('change', function () { onchange(cb.checked); });
+    return h('label', { class: 'check' }, cb, label);
+  }
+  function quizPool(cfg) {
+    return questions.filter(function (q) {
+      return (!cfg.subject || eq(q.subject, cfg.subject)) && (!cfg.year || q.year === cfg.year) &&
+        (!cfg.modules.length || cfg.modules.some(function (m) { return eq(q.module, m); })) &&
+        (!cfg.iqs.length || cfg.iqs.some(function (i) { return eq(q.iq, i); })) &&
+        (!cfg.outcome || q.outcomes.some(function (o) { return eq(o, cfg.outcome); })) && totalMarks(q) > 0;
+    });
+  }
+  function defaultQuizCfg() {
+    var qk = parseQuick(f.q);
+    var subs = tally(questions, function (q) { return q.subject; }).sort(function (a, b) { return b.count - a.count; });
+    return {
+      title: '', subject: f.subject || (subs.length ? subs[0].value : ''), year: f.year || qk.year || '',
+      modules: f.module ? [f.module] : (qk.module ? [qk.module] : []),
+      iqs: f.iq ? [f.iq] : (qk.iq ? [qk.iq] : []),
+      outcome: f.outcome || qk.outcome || '',
+      total: 20, mc: 3, sa: 17, saTypes: SA_DEFAULT.slice(), criteria: true, samples: true
+    };
+  }
+
+  /* Pick a random set of questions whose marks add up to exactly `target`. */
+  function pickSubset(items, target, closest) {
+    var n = items.length;
+    if (target <= 0) return { picked: [], sum: 0, exact: true, available: 0, count: n };
+    var arr = shuffle(items.slice());
+    var m = arr.map(totalMarks);
+    var avail = m.reduce(function (a, b) { return a + b; }, 0);
+    var maxM = m.reduce(function (a, b) { return Math.max(a, b); }, 0);
+    var cap = target + maxM;
+    var reach = new Array(n + 1);
+    reach[n] = new Uint8Array(cap + 1); reach[n][0] = 1;
+    for (var i = n - 1; i >= 0; i--) {
+      var r = new Uint8Array(cap + 1), prev = reach[i + 1];
+      for (var t = 0; t <= cap; t++) { if (prev[t]) { r[t] = 1; if (t + m[i] <= cap) r[t + m[i]] = 1; } }
+      reach[i] = r;
+    }
+    var chosen = -1;
+    if (reach[0][target]) chosen = target;
+    else if (closest) {
+      for (var d = 1; d <= cap; d++) {
+        if (target - d >= 1 && reach[0][target - d]) { chosen = target - d; break; }
+        if (target + d <= cap && reach[0][target + d]) { chosen = target + d; break; }
+      }
+    }
+    if (chosen < 0) return { picked: null, sum: 0, exact: false, available: avail, count: n };
+    var rem = chosen, out = [];
+    for (var k = 0; k < n && rem > 0; k++) {
+      var canTake = m[k] <= rem && reach[k + 1][rem - m[k]];
+      var canSkip = reach[k + 1][rem];
+      if (canTake && (!canSkip || Math.random() < 0.5)) { out.push(arr[k]); rem -= m[k]; }
+    }
+    return { picked: out, sum: chosen, exact: chosen === target, available: avail, count: n };
+  }
+
+  function openQuiz() {
+    if (!loaded) return;
+    if (!questions.length) { toast('Add some questions first.'); return; }
+    quizCfg = quizCfg || defaultQuizCfg();
+    showQuizForm();
+  }
+
+  function showQuizForm(problems, canClose) {
+    var cfg = quizCfg;
+    var subjects = tally(questions, function (q) { return q.subject; });
+    var hit = subjects.filter(function (s) { return eq(s.value, cfg.subject); })[0];
+    if (hit) cfg.subject = hit.value;
+    else { cfg.subject = subjects.length ? subjects[0].value : ''; cfg.modules = []; cfg.iqs = []; cfg.outcome = ''; }
+
+    var inTitle = h('input', { id: 'qz-title', autocomplete: 'off', placeholder: 'e.g. Module 5 IQ1 quiz' });
+    inTitle.value = cfg.title || '';
+    var selSubject = h('select', { id: 'qz-subject' }, subjects.map(function (s) { return h('option', { value: s.value }, s.value + ' (' + s.count + ')'); }));
+    selSubject.value = cfg.subject;
+    var selYear = h('select', { id: 'qz-year' }, h('option', { value: '' }, 'Any year'), h('option', { value: '11' }, 'Year 11'), h('option', { value: '12' }, 'Year 12'));
+    selYear.value = cfg.year;
+    var modBox = h('div', { class: 'checks' });
+    var iqBox = h('div', { class: 'checks' });
+    var selOutcome = h('select', { id: 'qz-outcome' });
+    var inTotal = h('input', { id: 'qz-total', type: 'number', min: '1', max: '200', step: '1', inputmode: 'numeric' });
+    var inMc = h('input', { id: 'qz-mc', type: 'number', min: '0', max: '200', step: '1', inputmode: 'numeric' });
+    var inSa = h('input', { id: 'qz-sa', type: 'number', min: '0', max: '200', step: '1', inputmode: 'numeric' });
+    inTotal.value = cfg.total; inMc.value = cfg.mc; inSa.value = cfg.sa;
+    var mcAvail = h('p', { class: 'hint' });
+    var saAvail = h('p', { class: 'hint' });
+
+    function updateAvail() {
+      var pool = quizPool(cfg);
+      var mcItems = pool.filter(isMC), saItems = saOf(pool, cfg);
+      var mcSum = sumMarks(mcItems), saSum = sumMarks(saItems);
+      mcAvail.textContent = plural(mcItems.length, 'question') + ' available, ' + plural(mcSum, 'mark') + ' in total';
+      saAvail.textContent = plural(saItems.length, 'question') + ' available, ' + plural(saSum, 'mark') + ' in total';
+      mcAvail.classList.toggle('warn', cfg.mc > mcSum);
+      saAvail.classList.toggle('warn', cfg.sa > saSum);
+    }
+    function drawOutcome() {
+      var opts = tally(quizPool(Object.assign({}, cfg, { outcome: '' })), function (q) { return q.outcomes; });
+      if (cfg.outcome && !opts.some(function (o) { return eq(o.value, cfg.outcome); })) cfg.outcome = '';
+      selOutcome.replaceChildren.apply(selOutcome, [h('option', { value: '' }, 'Any outcome')].concat(opts.map(function (o) { return h('option', { value: o.value }, o.value + ' (' + o.count + ')'); })));
+      selOutcome.value = cfg.outcome;
+      updateAvail();
+    }
+    function drawIQs() {
+      var opts = tally(quizPool(Object.assign({}, cfg, { iqs: [], outcome: '' })), function (q) { return q.iq; });
+      cfg.iqs = cfg.iqs.filter(function (v) { return opts.some(function (o) { return eq(o.value, v); }); });
+      var kids = opts.map(function (o) {
+        return check('IQ' + o.value + ' (' + o.count + ')', cfg.iqs.some(function (v) { return eq(v, o.value); }), function (on) { toggleIn(cfg.iqs, o.value, on); drawOutcome(); });
+      });
+      iqBox.replaceChildren.apply(iqBox, kids.length ? kids : [h('span', { class: 'hint' }, 'No inquiry questions saved for these modules.')]);
+      drawOutcome();
+    }
+    function drawModules() {
+      var opts = tally(quizPool(Object.assign({}, cfg, { modules: [], iqs: [], outcome: '' })), function (q) { return q.module; });
+      cfg.modules = cfg.modules.filter(function (v) { return opts.some(function (o) { return eq(o.value, v); }); });
+      var kids = opts.map(function (o) {
+        return check('Module ' + o.value + ' (' + o.count + ')', cfg.modules.some(function (v) { return eq(v, o.value); }), function (on) { toggleIn(cfg.modules, o.value, on); drawIQs(); });
+      });
+      modBox.replaceChildren.apply(modBox, kids.length ? kids : [h('span', { class: 'hint' }, 'No modules saved for this subject.')]);
+      drawIQs();
+    }
+    selSubject.addEventListener('change', function () { cfg.subject = selSubject.value; cfg.modules = []; cfg.iqs = []; cfg.outcome = ''; drawModules(); });
+    selYear.addEventListener('change', function () { cfg.year = selYear.value; cfg.modules = []; cfg.iqs = []; cfg.outcome = ''; drawModules(); });
+    selOutcome.addEventListener('change', function () { cfg.outcome = selOutcome.value; updateAvail(); });
+    inTotal.addEventListener('input', function () {
+      if (inTotal.value === '') return;
+      cfg.total = num(inTotal.value);
+      if (cfg.mc > cfg.total) cfg.mc = cfg.total;
+      cfg.sa = cfg.total - cfg.mc;
+      inMc.value = cfg.mc; inSa.value = cfg.sa; updateAvail();
+    });
+    inMc.addEventListener('input', function () {
+      if (inMc.value === '') return;
+      cfg.mc = num(inMc.value);
+      if (cfg.mc > cfg.total) cfg.total = cfg.mc;
+      cfg.sa = cfg.total - cfg.mc;
+      inTotal.value = cfg.total; inSa.value = cfg.sa; updateAvail();
+    });
+    inSa.addEventListener('input', function () {
+      if (inSa.value === '') return;
+      cfg.sa = num(inSa.value);
+      cfg.total = cfg.mc + cfg.sa;
+      inTotal.value = cfg.total; updateAvail();
+    });
+
+    var noticeEl = null;
+    if (problems && problems.length) {
+      noticeEl = h('div', { class: 'notice', role: 'alert' },
+        h('ul', {}, problems.map(function (t) { return h('li', {}, t); })),
+        canClose ? h('button', { type: 'button', class: 'btn small', onclick: function () { cfg.title = inTitle.value.trim(); generateQuiz(true); } }, 'Build the closest quiz instead') : null);
+    }
+    var typeChecks = SA_CHOICES.map(function (t) {
+      return check(t, cfg.saTypes.some(function (x) { return eq(x, t); }), function (on) { toggleIn(cfg.saTypes, t, on); updateAvail(); });
+    });
+    var form = h('div', { class: 'form' },
+      noticeEl,
+      h('p', { class: 'hint', style: 'margin:0' }, 'This picks questions at random. To choose them yourself, tick questions in the list and press Make a quiz.'),
+      field('Quiz title', 'qz-title', inTitle, 'Optional. Leave it blank to name the quiz after the subject, module and inquiry question.'),
+      h('fieldset', { class: 'qz-set' },
+        h('legend', {}, 'Where the questions come from'),
+        h('div', { class: 'grid2' }, field('Subject', 'qz-subject', selSubject), field('Year', 'qz-year', selYear)),
+        h('div', { class: 'field' }, h('span', { class: 'lab' }, 'Modules'), modBox, h('p', { class: 'hint' }, 'Tick none to use every module.')),
+        h('div', { class: 'field' }, h('span', { class: 'lab' }, 'Inquiry questions'), iqBox, h('p', { class: 'hint' }, 'Tick none to use every inquiry question.')),
+        field('Outcome', 'qz-outcome', selOutcome)),
+      h('fieldset', { class: 'qz-set' },
+        h('legend', {}, 'Marks'),
+        h('div', { class: 'grid2' },
+          h('div', { class: 'field' }, h('label', { class: 'lab', for: 'qz-total' }, 'Total marks'), inTotal, h('p', { class: 'hint' }, 'Multiple choice plus short answer.')),
+          h('div', { class: 'field' }, h('label', { class: 'lab', for: 'qz-mc' }, 'Multiple choice marks'), inMc, mcAvail),
+          h('div', { class: 'field' }, h('label', { class: 'lab', for: 'qz-sa' }, 'Short answer marks'), inSa, saAvail))),
+      h('fieldset', { class: 'qz-set' },
+        h('legend', {}, 'Count these question types as short answer'),
+        h('div', { class: 'checks' }, typeChecks),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Short answer questions without an answer line count get 2 lines per mark.')),
+      h('fieldset', { class: 'qz-set' },
+        h('legend', {}, 'Marking criteria'),
+        h('div', { class: 'checks' },
+          check('Add the answers and marking criteria at the end', cfg.criteria, function (on) { cfg.criteria = on; }),
+          check('Include sample answers', cfg.samples, function (on) { cfg.samples = on; }))),
+      h('div', { class: 'form-foot' },
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { closeOverlay(true); } }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn primary', onclick: function () { cfg.title = inTitle.value.trim(); generateQuiz(false); } }, 'Create quiz')));
+    openOverlay('Create a quiz', form, 'wide');
+    drawModules();
+  }
+
+  function numberSections(sections) {
+    var n = 0;
+    sections.forEach(function (sec) {
+      sec.items = sec.items.map(function (q) { n++; return { q: q, n: n }; });
+      sec.marks = sec.items.reduce(function (a, it) { return a + totalMarks(it.q); }, 0);
+    });
+    return sections.reduce(function (a, sec) { return a + sec.marks; }, 0);
+  }
+  function metaFromItems(sections, total) {
+    var all = [].concat.apply([], sections.map(function (s) { return s.items.map(function (it) { return it.q; }); }));
+    function uniq(fn) { return Array.from(new Set(all.map(fn).filter(Boolean))).sort(cmpNat); }
+    var subs = uniq(function (q) { return q.subject; }), yrs = uniq(function (q) { return q.year; }), mods = uniq(function (q) { return q.module; });
+    return [subs.join(', '), yrs.length === 1 && 'Year ' + yrs[0], mods.length && mods.length <= 3 && 'Module ' + mods.join(', '), plural(total, 'mark')].filter(Boolean).join(' · ');
+  }
+  function generateQuiz(allowClosest) {
+    var cfg = quizCfg;
+    if (cfg.total <= 0) { showQuizForm(['Enter the total marks for the quiz.']); return; }
+    var pool = quizPool(cfg);
+    var parts = [
+      { name: 'Multiple choice', target: cfg.mc, items: pool.filter(isMC) },
+      { name: 'Short answer', target: cfg.sa, items: saOf(pool, cfg) }
+    ];
+    var problems = [], notes = [], sections = [], canClose = false;
+    parts.forEach(function (p) {
+      var r = pickSubset(p.items, p.target, allowClosest);
+      if (!r.picked) {
+        if (p.target > 0) {
+          if (!p.items.length) {
+            if (allowClosest) notes.push('No ' + p.name.toLowerCase() + ' questions match, so that part is empty.');
+            else problems.push('No ' + p.name.toLowerCase() + ' questions match these settings.');
+          } else if (allowClosest) {
+            notes.push('Could not build the ' + p.name.toLowerCase() + ' part.');
+          } else {
+            canClose = true;
+            problems.push(r.available < p.target
+              ? p.name + ': you asked for ' + plural(p.target, 'mark') + ', but the matching questions only add up to ' + plural(r.available, 'mark') + '.'
+              : p.name + ': no mix of the matching questions adds up to exactly ' + plural(p.target, 'mark') + '.');
+          }
+        }
+        return;
+      }
+      if (!r.exact) notes.push(p.name + ' is ' + plural(r.sum, 'mark') + ' instead of the ' + p.target + ' you asked for.');
+      if (r.picked.length) sections.push({ name: p.name, items: r.picked });
+    });
+    if (problems.length) { showQuizForm(problems, canClose); return; }
+    if (!sections.length) { showQuizForm(['No questions match these settings.']); return; }
+    var total = numberSections(sections);
+    var metaBits = [cfg.subject, cfg.year && 'Year ' + cfg.year, cfg.modules.length && 'Module ' + cfg.modules.join(', '), cfg.iqs.length && 'IQ' + cfg.iqs.join(', IQ'), plural(total, 'mark')].filter(Boolean);
+    var title = cfg.title || [cfg.subject, cfg.modules.length && 'Module ' + cfg.modules.join(', '), cfg.iqs.length && 'IQ' + cfg.iqs.join(', IQ'), 'quiz'].filter(Boolean).join(' ');
+    showQuizResult({ title: title, meta: metaBits.join(' · '), sections: sections, total: total, notes: notes, closest: allowClosest, fixed: false, criteria: cfg.criteria, samples: cfg.samples });
+  }
+  function quizFromSelection() {
+    var items = sortWith(questions.filter(function (q) { return selected.has(q.id); }), 'module');
+    if (!items.length) return;
+    var mc = items.filter(isMC), sa = items.filter(function (q) { return !isMC(q); });
+    var sections = [];
+    if (mc.length) sections.push({ name: 'Multiple choice', items: mc });
+    if (sa.length) sections.push({ name: 'Short answer', items: sa });
+    var total = numberSections(sections);
+    showQuizResult({ title: 'Selected questions', meta: metaFromItems(sections, total), sections: sections, total: total, notes: [], fixed: true, criteria: true, samples: true });
+  }
+
+  function quizCrit(q, withSample) {
+    var box = h('div', {});
+    if (q.criteriaImage) box.append(imgEl(q.criteriaImage, 'Marking criteria'));
+    if (q.criteria.length) box.append(critTable(q));
+    else if (!q.criteriaImage && !(withSample && q.sampleAnswer)) box.append(h('p', { class: 'muted', style: 'margin:0' }, 'No marking criteria saved for this question.'));
+    if (withSample && q.sampleAnswer) box.append(h('div', { class: 'qz-sample' }, h('b', {}, isMC(q) ? 'Explanation' : 'Sample answer'), h('p', {}, q.sampleAnswer)));
+    return box;
+  }
+  function allItems(quiz) { return [].concat.apply([], quiz.sections.map(function (s) { return s.items; })); }
+  function needsCritBlock(q, opts) { return !isMC(q) || q.criteria.length || q.criteriaImage || (opts.samples && q.sampleAnswer); }
+  function quizDoc(quiz, opts) {
+    var doc = h('div', { class: 'qz' },
+      h('h2', { class: 'qz-title' }, quiz.title || 'Untitled quiz'),
+      h('p', { class: 'qz-meta' }, quiz.meta),
+      h('div', { class: 'qz-name' }, h('span', {}, 'Name: ______________________________'), h('span', {}, 'Date: ________________')));
+    quiz.sections.forEach(function (sec) {
+      doc.append(h('h3', { class: 'qz-sec' }, sec.name + ' (' + plural(sec.marks, 'mark') + ')'));
+      sec.items.forEach(function (it) {
+        var q = it.q, ln = linesFor(q), lines = null, mcEl = null;
+        if (ln > 0) { lines = h('div', { class: 'qz-lines' }); for (var i = 0; i < ln; i++) lines.append(h('div', { class: 'qz-line' })); }
+        if (isMC(q)) {
+          mcEl = hasOptionText(q)
+            ? h('ol', { class: 'qz-opts' }, q.options.map(function (t, k) { return h('li', {}, h('span', { class: 'opt-l' }, LETTERS[k] + '.'), h('span', {}, t)); }))
+            : h('p', { class: 'qz-bubbles' }, LETTERS.slice(0, letterCount(q)).map(function (L) { return '○ ' + L; }).join(' '));
+        }
+        doc.append(h('div', { class: 'qz-q' },
+          h('div', { class: 'qz-qhead' }, h('strong', {}, 'Question ' + it.n), h('span', { class: 'qz-marks' }, '(' + plural(totalMarks(q), 'mark') + ')')),
+          q.source ? h('p', { class: 'qz-source' }, 'Source: ' + q.source) : null,
+          q.question ? h('p', { class: 'qz-text' }, q.question) : null,
+          q.questionImage ? imgEl(q.questionImage, 'Question image') : null,
+          mcEl, lines));
+      });
+    });
+    if (opts.criteria) {
+      doc.append(h('h3', { class: 'qz-sec qz-break' }, 'Answers and marking criteria'));
+      var mcs = allItems(quiz).filter(function (it) { return isMC(it.q); });
+      if (mcs.length) {
+        doc.append(h('div', { class: 'table-wrap' }, h('table', { class: 'qz-key' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Question'), h('th', {}, 'Answer'))),
+          h('tbody', {}, mcs.map(function (it) { return h('tr', {}, h('td', {}, String(it.n)), h('td', { class: 'a' }, it.q.answer || '–')); })))));
+      }
+      allItems(quiz).forEach(function (it) {
+        if (!needsCritBlock(it.q, opts)) return;
+        doc.append(h('div', { class: 'qz-mc' },
+          h('div', { class: 'qz-qhead' }, h('strong', {}, 'Question ' + it.n), h('span', { class: 'qz-marks' }, '(' + plural(totalMarks(it.q), 'mark') + ')')),
+          it.q.source ? h('p', { class: 'qz-source' }, 'Source: ' + it.q.source) : null,
+          quizCrit(it.q, opts.samples)));
+      });
+    }
+    return doc;
+  }
+  function quizText(quiz, opts) {
+    var out = [quiz.title || 'Untitled quiz', quiz.meta, '', 'Name: ______________________    Date: ______________'];
+    quiz.sections.forEach(function (sec) {
+      out.push('', sec.name.toUpperCase() + ' (' + plural(sec.marks, 'mark') + ')');
+      sec.items.forEach(function (it) {
+        var q = it.q, ln = linesFor(q);
+        out.push('', 'Question ' + it.n + ' (' + plural(totalMarks(q), 'mark') + ')');
+        if (q.source) out.push('Source: ' + q.source);
+        out.push(q.question || '[Question is in an image]');
+        if (isMC(q) && hasOptionText(q)) q.options.forEach(function (t, k) { out.push(LETTERS[k] + '. ' + t); });
+        if (ln) out.push('[Answer space: ' + plural(ln, 'line') + ']');
+      });
+    });
+    if (opts.criteria) {
+      out.push('', '------------------------------', 'ANSWERS AND MARKING CRITERIA');
+      var mcs = allItems(quiz).filter(function (it) { return isMC(it.q); });
+      if (mcs.length) out.push('', 'Multiple choice: ' + mcs.map(function (it) { return it.n + ' ' + (it.q.answer || '–'); }).join(', '));
+      allItems(quiz).forEach(function (it) {
+        var q = it.q;
+        if (!needsCritBlock(q, opts)) return;
+        out.push('', 'Question ' + it.n + ' (' + plural(totalMarks(q), 'mark') + ')');
+        if (q.source) out.push('Source: ' + q.source);
+        if (q.criteria.length) sortCrit(q.criteria).forEach(function (c) { out.push(critLabel(c) + ': ' + c.text); });
+        else if (q.criteriaImage) out.push('[Marking criteria are in an image]');
+        else if (!(opts.samples && q.sampleAnswer)) out.push('No marking criteria saved.');
+        if (opts.samples && q.sampleAnswer) out.push((isMC(q) ? 'Explanation: ' : 'Sample answer: ') + q.sampleAnswer);
+      });
+    }
+    return out.join('\n');
+  }
+  /* docx-begin */
+  var CRC_TABLE = null;
+  var TEXT_W = 9638;
+  function crc32(u8) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC_TABLE[n] = c >>> 0; }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files) {
+    var enc = new TextEncoder();
+    var now = new Date();
+    var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    var parts = [], central = [], offset = 0;
+    files.forEach(function (fl) {
+      var name = enc.encode(fl.name), crc = crc32(fl.data), size = fl.data.length;
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, fl.data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + size;
+    });
+    var cdSize = central.reduce(function (a, u) { return a + u.length; }, 0);
+    var eo = new DataView(new ArrayBuffer(22));
+    eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true);
+    eo.setUint32(12, cdSize, true); eo.setUint32(16, offset, true);
+    var all = parts.concat(central, [new Uint8Array(eo.buffer)]);
+    var total = all.reduce(function (a, u) { return a + u.length; }, 0);
+    var out = new Uint8Array(total), pos = 0;
+    all.forEach(function (u) { out.set(u, pos); pos += u.length; });
+    return out;
+  }
+  function xe(t) {
+    return String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function wRun(text, o) {
+    o = o || {};
+    var rpr = (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '');
+    rpr = rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '';
+    var lines = String(text).split(/\r\n|\r|\n/);
+    return lines.map(function (l, i) { return '<w:r>' + rpr + '<w:t xml:space="preserve">' + xe(l) + '</w:t>' + (i < lines.length - 1 ? '<w:br/>' : '') + '</w:r>'; }).join('');
+  }
+  function wPara(inner, o) {
+    o = o || {};
+    var ppr = (o.keepNext ? '<w:keepNext/>' : '') + (o.keepLines ? '<w:keepLines/>' : '') + (o.pageBreak ? '<w:pageBreakBefore/>' : '') +
+      (o.border ? '<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="000000"/></w:pBdr>' : '') +
+      (o.tabRight ? '<w:tabs><w:tab w:val="right" w:pos="' + o.tabRight + '"/></w:tabs>' : '') +
+      (o.tabLeft ? '<w:tabs><w:tab w:val="left" w:pos="' + o.tabLeft + '"/></w:tabs>' : '') +
+      '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 120 : o.after) + '"/>' +
+      (o.ind ? '<w:ind w:left="' + o.ind + '" w:hanging="' + o.ind + '"/>' : '') +
+      (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '');
+    return '<w:p><w:pPr>' + ppr + '</w:pPr>' + inner + '</w:p>';
+  }
+  function wTable(widths, rows, borderColor, borderSz) {
+    var kinds = borderColor ? ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'] : [];
+    var bd = '<w:tblBorders>' + (borderColor ? kinds.map(function (k) { return '<w:' + k + ' w:val="single" w:sz="' + borderSz + '" w:space="0" w:color="' + borderColor + '"/>'; }).join('') : '') + '</w:tblBorders>';
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + widths.reduce(function (a, b) { return a + b; }, 0) + '" w:type="dxa"/>' + bd +
+      '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid>' + widths.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' + rows.join('') + '</w:tbl>';
+  }
+  function wCell(w, inner, shade) {
+    return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (shade ? '<w:shd w:val="clear" w:color="auto" w:fill="EDEDED"/>' : '') + '</w:tcPr>' + inner + '</w:tc>';
+  }
+  function linesTable(n) {
+    var rows = [];
+    for (var i = 0; i < n; i++) {
+      var keep = i < Math.min(n - 1, 4) ? '<w:keepNext/>' : '';
+      rows.push('<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="560" w:hRule="exact"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="' + TEXT_W + '" w:type="dxa"/></w:tcPr><w:p><w:pPr>' + keep + '<w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:tc></w:tr>');
+    }
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + TEXT_W + '" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="8C8C8C"/><w:right w:val="nil"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="8C8C8C"/><w:insideV w:val="nil"/></w:tblBorders>' +
+      '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="' + TEXT_W + '"/></w:tblGrid>' + rows.join('') + '</w:tbl>';
+  }
+  function headRow(cells) {
+    return '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' + cells.map(function (c) {
+      return wCell(c[0], wPara(wRun(c[1], { b: true, caps: true, sz: 17, color: '555555' }), { after: 0, jc: c[2] }), true);
+    }).join('') + '</w:tr>';
+  }
+  function critTableXml(q) {
+    var W1 = TEXT_W - 1100, W2 = 1100;
+    var rows = [headRow([[W1, 'Criteria'], [W2, 'Marks', 'center']])];
+    sortCrit(q.criteria).forEach(function (c) {
+      rows.push('<w:tr><w:trPr><w:cantSplit/></w:trPr>' + wCell(W1, wPara(wRun(c.text, { sz: 20 }), { after: 0 })) + wCell(W2, wPara(wRun(critShort(c), { b: true, sz: 20 }), { after: 0, jc: 'center' })) + '</w:tr>');
+    });
+    return wTable([W1, W2], rows, '999999', 4);
+  }
+  function keyTableXml(items) {
+    var W = 1300;
+    var rows = [headRow([[W, 'Question', 'center'], [W, 'Answer', 'center']])];
+    items.forEach(function (it) {
+      rows.push('<w:tr><w:trPr><w:cantSplit/></w:trPr>' + wCell(W, wPara(wRun(String(it.n), { sz: 20 }), { after: 0, jc: 'center' })) + wCell(W, wPara(wRun(it.q.answer || '–', { b: true, sz: 20 }), { after: 0, jc: 'center' })) + '</w:tr>');
+    });
+    return wTable([W, W], rows, '999999', 4);
+  }
+  async function buildDocx(quiz, opts, getImage) {
+    var media = [], cache = {}, nid = 0, dp = 0, body = [];
+    async function imgPara(id, alt, keepNext) {
+      if (!(id in cache)) {
+        var im = await getImage(id);
+        if (im) { nid++; cache[id] = { rid: 'rIdImg' + nid, name: 'image' + nid + '.jpg', im: im }; media.push(cache[id]); } else cache[id] = null;
+      }
+      var c = cache[id];
+      if (!c) return wPara(wRun('[An image could not be included]', { i: true, color: '666666' }), { keepNext: keepNext });
+      var cx = c.im.w * 9525, cy = c.im.h * 9525;
+      var sc = Math.min(1, 6000000 / cx, 6800000 / cy);
+      cx = Math.round(cx * sc); cy = Math.round(cy * sc);
+      dp++;
+      return wPara('<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + dp + '" name="Picture ' + dp + '" descr="' + xe(alt) + '"/>' +
+        '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>' +
+        '<pic:nvPicPr><pic:cNvPr id="' + dp + '" name="' + c.name + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + c.rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>', { after: 160, keepNext: keepNext });
+    }
+    function qHead(it) {
+      return wPara(wRun('Question ' + it.n, { b: true }) + '<w:r><w:tab/></w:r>' + wRun('(' + plural(totalMarks(it.q), 'mark') + ')', { b: true }), { tabRight: TEXT_W, keepNext: true, after: 80 });
+    }
+    body.push(wPara(wRun(quiz.title || 'Untitled quiz', { b: true, sz: 34 }), { after: 60 }));
+    body.push(wPara(wRun(quiz.meta, { color: '555555', sz: 20 }), { after: 200 }));
+    body.push(wPara(wRun('Name: ______________________________') + '<w:r><w:tab/></w:r>' + wRun('Date: ________________'), { tabRight: TEXT_W, after: 240 }));
+    for (var si = 0; si < quiz.sections.length; si++) {
+      var sec = quiz.sections[si];
+      body.push(wPara(wRun(sec.name + ' (' + plural(sec.marks, 'mark') + ')', { b: true, caps: true, sz: 21 }), { border: true, before: 240, after: 160, keepNext: true }));
+      for (var qi = 0; qi < sec.items.length; qi++) {
+        var it = sec.items[qi], q = it.q, ln = linesFor(q), mc = isMC(q);
+        var follow = ln > 0 || mc;
+        body.push(qHead(it));
+        if (q.source) body.push(wPara(wRun('Source: ' + q.source, { sz: 20, color: '555555' }), { keepNext: true, after: 80 }));
+        if (q.question) body.push(wPara(wRun(q.question), { after: 120, keepNext: follow || !!q.questionImage, keepLines: true }));
+        if (q.questionImage) body.push(await imgPara(q.questionImage, 'Question image', follow));
+        if (mc) {
+          if (hasOptionText(q)) {
+            q.options.forEach(function (t, k) {
+              body.push(wPara(wRun(LETTERS[k] + '.', { b: true }) + '<w:r><w:tab/></w:r>' + wRun(t), { ind: 567, tabLeft: 567, after: 60, keepNext: k < q.options.length - 1 }));
+            });
+          } else {
+            body.push(wPara(wRun(LETTERS.slice(0, letterCount(q)).map(function (L) { return '○ ' + L; }).join('          ')), { after: 60 }));
+          }
+          body.push(wPara('', { after: 160 }));
+        } else if (ln > 0) { body.push(linesTable(ln)); body.push(wPara('', { after: 200 })); }
+        else body.push(wPara('', { after: 120 }));
+      }
+    }
+    if (opts.criteria) {
+      body.push(wPara(wRun('Answers and marking criteria', { b: true, caps: true, sz: 21 }), { pageBreak: true, border: true, after: 160, keepNext: true }));
+      var items = allItems(quiz);
+      var mcs = items.filter(function (x) { return isMC(x.q); });
+      if (mcs.length) {
+        body.push(wPara(wRun('Multiple choice', { b: true }), { keepNext: true, after: 80 }));
+        body.push(keyTableXml(mcs));
+        body.push(wPara('', { after: 200 }));
+      }
+      for (var qj = 0; qj < items.length; qj++) {
+        var jt = items[qj], jq = jt.q;
+        if (!needsCritBlock(jq, opts)) continue;
+        body.push(qHead(jt));
+        if (jq.source) body.push(wPara(wRun('Source: ' + jq.source, { sz: 20, color: '555555' }), { keepNext: true, after: 80 }));
+        if (jq.criteriaImage) body.push(await imgPara(jq.criteriaImage, 'Marking criteria', false));
+        if (jq.criteria.length) { body.push(critTableXml(jq)); body.push(wPara('', { after: 60 })); }
+        else if (!jq.criteriaImage && !(opts.samples && jq.sampleAnswer)) body.push(wPara(wRun('No marking criteria saved for this question.', { i: true, color: '666666' }), { after: 120 }));
+        if (opts.samples && jq.sampleAnswer) {
+          body.push(wPara(wRun(isMC(jq) ? 'Explanation' : 'Sample answer', { b: true, caps: true, sz: 17, color: '555555' }), { keepNext: true, after: 40 }));
+          body.push(wPara(wRun(jq.sampleAnswer, { sz: 20 }), { after: 120 }));
+        }
+        body.push(wPara('', { after: 160 }));
+      }
+    }
+    var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+    var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var docXml = head + '<w:document ' + NS + '><w:body>' + body.join('') +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    var stylesXml = head + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-AU"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
+    var ctypes = head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+    var rootRels = head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    var docRels = head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      media.map(function (m) { return '<Relationship Id="' + m.rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + m.name + '"/>'; }).join('') + '</Relationships>';
+    var enc = new TextEncoder();
+    var files = [
+      { name: '[Content_Types].xml', data: enc.encode(ctypes) },
+      { name: '_rels/.rels', data: enc.encode(rootRels) },
+      { name: 'word/document.xml', data: enc.encode(docXml) },
+      { name: 'word/styles.xml', data: enc.encode(stylesXml) },
+      { name: 'word/_rels/document.xml.rels', data: enc.encode(docRels) }
+    ];
+    media.forEach(function (m) { files.push({ name: 'word/media/' + m.name, data: m.im.bytes }); });
+    return zipStore(files);
+  }
+  /* docx-end */
+  async function loadDocxImage(id) {
+    try {
+      var u = await imgUrl(id);
+      var c = await canvasBlob(u, 1600, 'image/jpeg', 0.9);
+      if (!c.blob) return null;
+      return { bytes: new Uint8Array(await c.blob.arrayBuffer()), w: c.w, h: c.h };
+    } catch (e) { return null; }
+  }
+  async function downloadQuiz(quiz, opts, btn) {
+    btn.disabled = true;
+    try {
+      var bytes = await buildDocx(quiz, opts, loadDocxImage);
+      var slug = (quiz.title || 'quiz').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'quiz';
+      await saveFile(slug + '.docx', bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      toast('Word file saved');
+    } catch (e) {
+      if (!(e && e.code === 'declined')) toast('Saving is not available here. Use Copy as text instead.');
+    }
+    btn.disabled = false;
+  }
+
+  /* ---------- saved quizzes ---------- */
+  async function loadQuizzes() {
+    var snap = await withTimeout(fdb.collection('quizzes').get());
+    quizzes = snap.docs.map(function (d) { return hydrateQuiz(d.id, d.data()); });
+    return quizzes;
+  }
+  async function storeQuiz(id, body) {
+    body.updatedAt = Date.now();
+    if (!body.createdAt) body.createdAt = body.updatedAt;
+    body.by = me.email;
+    body = JSON.parse(JSON.stringify(body));
+    var ref = id ? fdb.collection('quizzes').doc(id) : fdb.collection('quizzes').doc();
+    await withTimeout(ref.set(body));
+    var full = hydrateQuiz(ref.id, body);
+    var i = quizzes.findIndex(function (x) { return x.id === ref.id; });
+    if (i >= 0) quizzes[i] = full; else quizzes.push(full);
+    if (quizListRedraw) quizListRedraw();
+    return ref.id;
+  }
+  async function deleteQuiz(id) {
+    await withTimeout(fdb.collection('quizzes').doc(id).delete());
+    quizzes = quizzes.filter(function (x) { return x.id !== id; });
+    if (quizListRedraw) quizListRedraw();
+  }
+  function openSavedQuiz(sq) {
+    var byId = new Map(questions.map(function (q) { return [q.id, q]; }));
+    var missing = 0;
+    var sections = sq.sections.map(function (s) {
+      var items = [];
+      s.ids.forEach(function (id) { var q = byId.get(id); if (q) items.push(q); else missing++; });
+      return { name: s.name, items: items };
+    }).filter(function (s) { return s.items.length; });
+    if (!sections.length) { toast('Every question in this quiz has been deleted from the bank.'); return; }
+    var total = numberSections(sections);
+    showQuizResult({ title: sq.title, meta: metaFromItems(sections, total), sections: sections, total: total, fixed: true, savedId: sq.id, createdAt: sq.createdAt, criteria: sq.criteria, samples: sq.samples,
+      notes: missing ? [plural(missing, 'question') + ' in this quiz ' + (missing === 1 ? 'has' : 'have') + ' since been deleted from the bank.'] : [] });
+  }
+  function showSavedQuizzes() {
+    if (!loaded) return;
+    var host = h('div', {});
+    var armedId = null;
+    function draw() {
+      if (!quizzes.length) {
+        host.replaceChildren(h('div', { class: 'empty' }, h('p', { class: 'empty-title' }, 'No saved quizzes yet'), h('p', {}, canEdit() ? 'Make a quiz, then press Save quiz to keep it here.' : 'Editors can save quizzes here for everyone to use.')));
+        return;
+      }
+      var list = quizzes.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+      host.replaceChildren(h('ul', { class: 'saved' }, list.map(function (z) {
+        var n = z.sections.reduce(function (a, s) { return a + s.ids.length; }, 0);
+        var armed = armedId === z.id;
+        return h('li', {},
+          h('div', { class: 's-main' }, h('p', { class: 's-title' }, z.title), h('p', { class: 's-meta' }, plural(n, 'question') + (z.updatedAt ? ' · saved ' + fmtDate(z.updatedAt) : ''))),
+          h('button', { type: 'button', class: 'btn small primary', onclick: function () { openSavedQuiz(z); } }, 'Open'),
+          !canEdit() ? null : h('button', { type: 'button', class: 'btn small ghost danger' + (armed ? ' armed' : ''), onclick: function () {
+            if (!armed) { armedId = z.id; draw(); setTimeout(function () { if (armedId === z.id) { armedId = null; if (quizListRedraw) draw(); } }, 4000); return; }
+            armedId = null;
+            deleteQuiz(z.id).then(function () { toast('Quiz deleted'); }).catch(function (e) { toast(errText(e)); });
+          } }, armed ? 'Confirm delete' : 'Delete'));
+      })));
+    }
+    host.append(h('p', { class: 'muted' }, 'Loading saved quizzes…'));
+    openOverlay('Saved quizzes', host, 'wide');
+    quizListRedraw = draw;
+    loadQuizzes().then(function () { if (quizListRedraw === draw) draw(); }, function (e) { host.replaceChildren(h('p', { class: 'form-err' }, errText(e))); });
+  }
+
+  function showQuizResult(quiz) {
+    var cfg = quizCfg;
+    var opts = { criteria: quiz.criteria !== false, samples: quiz.samples !== false };
+    var host = h('div', {});
+    function draw() { host.replaceChildren(quizDoc(quiz, opts)); }
+    var inTitle = h('input', { id: 'qz-name', autocomplete: 'off', placeholder: 'Untitled quiz' });
+    inTitle.value = quiz.title || '';
+    var redrawT = null;
+    inTitle.addEventListener('input', function () {
+      quiz.title = inTitle.value.trim();
+      if (!quiz.fixed && cfg) cfg.title = quiz.title;
+      clearTimeout(redrawT); redrawT = setTimeout(draw, 200);
+    });
+    var saveBtn = h('button', { type: 'button', class: 'btn small' }, quiz.savedId ? 'Update saved quiz' : 'Save quiz');
+    saveBtn.addEventListener('click', async function () {
+      saveBtn.disabled = true;
+      try {
+        quiz.savedId = await storeQuiz(quiz.savedId || null, {
+          title: quiz.title || 'Untitled quiz', criteria: !!opts.criteria, samples: !!opts.samples, createdAt: quiz.createdAt || 0,
+          sections: quiz.sections.map(function (s) { return { name: s.name, ids: s.items.map(function (it) { return it.q.id; }) }; })
+        });
+        toast('Quiz saved. Find it under Saved quizzes.');
+        saveBtn.textContent = 'Update saved quiz';
+      } catch (e) { toast(errText(e)); }
+      saveBtn.disabled = false;
+    });
+    var bar = h('div', { class: 'qz-bar' },
+      h('div', { class: 'qz-title-in' }, h('label', { for: 'qz-name' }, 'Title'), inTitle),
+      h('div', { class: 'qz-bar-row' },
+        quiz.fixed ? null : h('button', { type: 'button', class: 'btn small', onclick: function () { showQuizForm(); } }, 'Change settings'),
+        quiz.fixed ? null : h('button', { type: 'button', class: 'btn small primary', onclick: function () { generateQuiz(quiz.closest); } }, 'New random quiz'),
+        canEdit() ? saveBtn : null,
+        h('button', { type: 'button', class: 'btn small', onclick: async function () { toast((await copyText(quizText(quiz, opts))) ? 'Quiz copied' : 'Copying is blocked here.'); } }, 'Copy as text'),
+        h('button', { type: 'button', class: 'btn small', onclick: function (e) { downloadQuiz(quiz, opts, e.currentTarget); } }, 'Download Word file')),
+      h('div', { class: 'qz-bar-row' },
+        check('Answers and marking criteria at the end', opts.criteria, function (on) { opts.criteria = on; if (!quiz.fixed && cfg) cfg.criteria = on; draw(); }),
+        check('Sample answers', opts.samples, function (on) { opts.samples = on; if (!quiz.fixed && cfg) cfg.samples = on; draw(); })));
+    var notes = quiz.notes && quiz.notes.length ? h('div', { class: 'notice' }, h('ul', {}, quiz.notes.map(function (t) { return h('li', {}, t); }))) : null;
+    openOverlay('Quiz', h('div', {}, bar, notes, host), 'wide');
+    draw();
+  }
+
+  /* ---------- wiring ---------- */
+  $('#btn-add').addEventListener('click', function () { if (canEdit()) openEditor(null); });
+  $('#btn-quiz').addEventListener('click', openQuiz);
+  $('#btn-saved').addEventListener('click', showSavedQuizzes);
+  $('#btn-coverage').addEventListener('click', showCoverage);
+  $('#btn-admin').addEventListener('click', showAdmin);
+  $('#btn-deleted').addEventListener('click', showDeleted);
+  $('#btn-signout').addEventListener('click', signOut);
+  $('#q').addEventListener('input', function (e) { f.q = e.target.value; renderParsed(); renderCount(); renderList(); savePrefs(); });
+  [['#f-subject', 'subject'], ['#f-year', 'year'], ['#f-module', 'module'], ['#f-iq', 'iq'], ['#f-outcome', 'outcome'], ['#f-command', 'command'], ['#f-type', 'type']].forEach(function (p) {
+    $(p[0]).addEventListener('change', function (e) { f[p[1]] = e.target.value; renderAll(); });
+  });
+  $('#f-clear').addEventListener('click', clearFilters);
+  $('#sort').addEventListener('change', function (e) { f.sort = e.target.value; renderList(); savePrefs(); });
+  $('#reveal').addEventListener('change', function (e) { revealAll = e.target.checked; renderList(); savePrefs(); });
+  $('#sel-all').addEventListener('click', function () { shownList().forEach(function (q) { selected.add(q.id); }); renderList(); renderSel(); });
+  $('#sel-clear').addEventListener('click', function () { selected.clear(); renderList(); renderSel(); });
+  $('#sel-quiz').addEventListener('click', quizFromSelection);
+  $('#copy-q').addEventListener('click', function () { doCopy(false); });
+  $('#copy-qc').addEventListener('click', function () { doCopy(true); });
+  $('#filters-toggle').addEventListener('click', function (e) {
+    var panel = $('#filters');
+    var open = panel.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlayEl) { e.preventDefault(); closeOverlay(false); }
+  });
+  window.addEventListener('beforeunload', function (e) { if (overlayGuard && overlayGuard()) { e.preventDefault(); e.returnValue = ''; } });
+
+  boot();
+})();
+</script>
+</body>
+</html>
